@@ -2,11 +2,11 @@ import React, { useMemo, useState } from 'react';
 import {
   Check,
   ChevronDown,
-  Code2,
   Copy,
   ExternalLink,
   GitFork,
   Globe,
+  Info,
   Layers,
   Search,
   Sparkles,
@@ -142,11 +142,11 @@ export const EcosystemShowcase: React.FC<EcosystemShowcaseProps> = ({
         </h3>
         <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-sm sm:text-base">
           {isRtl
-            ? 'تمام ۴۰ پروژه در دسترس شماست تا کیفیت اجرا را از نزدیک ببینید. به صورت پیش‌فرض موارد منتخب نمایش داده می‌شوند و با یک کلیک همه پروژه‌ها قابل مشاهده‌اند.'
-            : 'Every one of our 40 public projects is live on its own startstar.ir subdomain. Featured projects appear first, and you can expand the full list or toggle technical snippets anytime.'}
+            ? 'تمام ۴۰ پروژه آماده بررسی است تا کیفیت اجرا را از نزدیک ببینید. به صورت پیش‌فرض موارد منتخب نمایش داده می‌شوند و با یک کلیک همه نمونه‌ها و جزئیات ساخت باز می‌شوند.'
+            : 'All 40 projects are live on their own startstar.ir page. Featured work appears first, and you can expand the full list or view extra build details anytime.'}
         </p>
 
-        {/* Summary & Tech Snippet Mode Toggle */}
+        {/* Summary & Optional Build Details Toggle */}
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2 text-xs">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass-panel border border-sky-500/30 text-sky-700 dark:text-cyan-300 font-medium">
             <Sparkles className="w-3.5 h-3.5" />
@@ -165,21 +165,21 @@ export const EcosystemShowcase: React.FC<EcosystemShowcaseProps> = ({
           <button
             type="button"
             onClick={() => setShowTechSnippets((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium transition-all ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium transition-all cursor-pointer ${
               showTechSnippets
                 ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm'
                 : 'glass-panel text-slate-600 dark:text-slate-300 hover:border-indigo-400'
             }`}
           >
-            <Code2 className="w-3.5 h-3.5" />
+            <Info className="w-3.5 h-3.5" />
             <span>
               {showTechSnippets
                 ? isRtl
-                  ? 'اسنیپت فنی: روشن'
-                  : 'Tech Snippets: On'
+                  ? 'جزئیات ساخت: روشن'
+                  : 'Build Details: On'
                 : isRtl
-                  ? 'نمایش اسنیپت فنی روی کارت‌ها'
-                  : 'Show Tech Snippets'}
+                  ? 'نمایش جزئیات ساخت روی کارت‌ها'
+                  : 'Show Build Details'}
             </span>
           </button>
         </div>
@@ -371,16 +371,22 @@ export const EcosystemShowcase: React.FC<EcosystemShowcaseProps> = ({
                       </button>
                     </div>
 
-                    {/* Optional Technical Snippet */}
-                    {showTechSnippets && (
-                      <div
-                        dir="ltr"
-                        className="rounded-xl bg-slate-900 text-slate-300 px-3 py-2 text-[10px] font-mono space-y-0.5 border border-slate-800"
-                      >
-                        <div className="text-cyan-300">repo: aliaslany/{project.repo}</div>
-                        <div>stack: {project.language}</div>
+                    {/* Optional Build Details (smooth reveal) */}
+                    <div
+                      className={`grid transition-[grid-template-rows,opacity] duration-700 ease-in-out ${
+                        showTechSnippets ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div
+                          dir="ltr"
+                          className="rounded-xl bg-slate-900 text-slate-300 px-3 py-2 text-[10px] font-mono space-y-0.5 border border-slate-800"
+                        >
+                          <div className="text-cyan-300">repo: aliaslany/{project.repo}</div>
+                          <div>stack: {project.language}</div>
+                        </div>
                       </div>
-                    )}
+                    </div>
                   </div>
 
                   {/* Action Footer */}

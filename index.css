@@ -81,3 +81,114 @@ html.dark .glass-panel-hover:hover {
 html.dark .radial-grid {
   background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
 }
+
+/* Light live moving ambient background animations */
+@keyframes gridDrift {
+  0% {
+    background-position: 0px 0px;
+  }
+  100% {
+    background-position: 28px 28px;
+  }
+}
+
+@keyframes orbFloatOne {
+  0%, 100% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, 5%, 0) scale(1.08);
+  }
+}
+
+@keyframes orbFloatTwo {
+  0%, 100% {
+    transform: translate3d(4%, 3%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-6%, -4%, 0) scale(1.1);
+  }
+}
+
+@keyframes orbFloatThree {
+  0%, 100% {
+    transform: translate3d(0%, 2%, 0) scale(0.98);
+  }
+  50% {
+    transform: translate3d(5%, -5%, 0) scale(1.06);
+  }
+}
+
+@keyframes beamSweep {
+  0%, 100% {
+    transform: translate3d(-12%, -6%, 0) rotate(-14deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(12%, 6%, 0) rotate(-10deg);
+    opacity: 0.75;
+  }
+}
+
+/* Very slow smooth gliding highlight strip */
+@keyframes slowMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-grid-drift {
+  animation: gridDrift 22s linear infinite;
+  will-change: background-position;
+}
+
+.animate-orb-1 {
+  animation: orbFloatOne 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-orb-2 {
+  animation: orbFloatTwo 29s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-orb-3 {
+  animation: orbFloatThree 21s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-beam-sweep {
+  animation: beamSweep 26s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.marquee-wrap {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: slowMarquee 80s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrap:hover .marquee-track,
+.marquee-wrap:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-grid-drift,
+  .animate-orb-1,
+  .animate-orb-2,
+  .animate-orb-3,
+  .animate-beam-sweep,
+  .marquee-track {
+    animation: none !important;
+  }
+}

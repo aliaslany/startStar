@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Send,
   ExternalLink,
-  Cpu,
   Layers,
   Box,
   Globe,
@@ -25,7 +24,7 @@ import {
   Flame,
   KeySquare,
   Network,
-  Code2,
+  Info,
   ChevronDown,
   MessageCircle,
   Megaphone
@@ -48,6 +47,111 @@ const LinkedinIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
 );
 
 type Language = 'fa' | 'en';
+
+interface HighlightStripItem {
+  id: string;
+  tagFa: string;
+  tagEn: string;
+  titleFa: string;
+  titleEn: string;
+  descFa: string;
+  descEn: string;
+  href: string;
+  external?: boolean;
+  dotClass: string;
+}
+
+const HIGHLIGHT_STRIPS: HighlightStripItem[] = [
+  {
+    id: 'h-bots',
+    tagFa: 'خودکارسازی پیام‌رسان',
+    tagEn: 'Messaging Automation',
+    titleFa: 'ارسال همزمان آگهی در ۴ پیام‌رسان',
+    titleEn: 'Publish to 4 Messengers at Once',
+    descFa: 'انتشار خودکار پست‌ها در تلگرام، بله، روبیکا و ایتا بدون اتلاف وقت',
+    descEn: 'Send updates across Telegram, Bale, Rubika, and Eitaa in one click',
+    href: '#services',
+    dotClass: 'bg-cyan-500',
+  },
+  {
+    id: 'h-divar',
+    tagFa: 'سفارش سریع تلگرام',
+    tagEn: 'Direct Consultation',
+    titleFa: 'دستیار هوشمند آگهی‌های املاک و دیوار',
+    titleEn: 'Smart Ad & Real-Estate Alerts',
+    descFa: 'سفارش ربات اختصاصی و مشاوره مستقیم از طریق اکانت @Divarassist',
+    descEn: 'Order tailored alert bots directly via @Divarassist on Telegram',
+    href: 'https://t.me/Divarassist',
+    external: true,
+    dotClass: 'bg-sky-500',
+  },
+  {
+    id: 'h-store',
+    tagFa: 'طراحی وب‌سایت',
+    tagEn: 'Websites & Stores',
+    titleFa: 'فروشگاه آنلاین با پنل ساده فارسی',
+    titleEn: 'Modern Storefronts & Easy Admin',
+    descFa: 'وب‌سایت سریع، زیبا و سازگار با موبایل برای معرفی و فروش محصول',
+    descEn: 'Fast mobile-ready storefront with simple bilingual order management',
+    href: '#services',
+    dotClass: 'bg-indigo-500',
+  },
+  {
+    id: 'h-quote',
+    tagFa: 'محاسبه‌گر آنلاین',
+    tagEn: 'Instant Quotes',
+    titleFa: 'محاسبه آنلاین هزینه پیش از سفارش',
+    titleEn: 'Automatic Price Estimator',
+    descFa: 'مشخصات محصول را انتخاب کنید تا هزینه و زمان ساخت فوری نشان داده شود',
+    descEn: 'Let your customers preview pricing and turnaround automatically',
+    href: '#sandbox',
+    dotClass: 'bg-purple-500',
+  },
+  {
+    id: 'h-bank',
+    tagFa: 'تایید واریز خودکار',
+    tagEn: 'Payment Matching',
+    titleFa: 'اپلیکیشن تطبیق خودکار پیامک بانکی',
+    titleEn: 'Automated Payment SMS Matching',
+    descFa: 'بررسی و تایید سریع واریزی‌ها بدون نیاز به چک کردن دستی رسیدها',
+    descEn: 'Verify incoming transfer alerts automatically to speed up orders',
+    href: '#ecosystem',
+    dotClass: 'bg-emerald-500',
+  },
+  {
+    id: 'h-ai',
+    tagFa: 'دستیار هوشمند',
+    tagEn: 'Smart Assistant',
+    titleFa: 'پاسخگویی هوشمند بر اساس فایل‌های شما',
+    titleEn: 'AI Trained on Your Own Catalog',
+    descFa: 'ربات پاسخگو که از روی کاتالوگ و لیست قیمت شما به مشتریان جواب می‌دهد',
+    descEn: 'Answer customer questions accurately from your own documents & prices',
+    href: '#services',
+    dotClass: 'bg-pink-500',
+  },
+  {
+    id: 'h-savings',
+    tagFa: 'هزینه نگهداری پایین',
+    tagEn: 'Lean Operation',
+    titleFa: 'کاهش تا ۹۰٪ هزینه ماهانه سرور',
+    titleEn: 'Up to 90% Lower Monthly Hosting',
+    descFa: 'ساختار سبک و به‌صرفه بدون نیاز به اجاره سرورهای سنگین و پرهزینه',
+    descEn: 'Lightweight cloud architecture built to keep recurring bills minimal',
+    href: '#principles',
+    dotClass: 'bg-amber-500',
+  },
+  {
+    id: 'h-live',
+    tagFa: 'نمونه‌های واقعی',
+    tagEn: 'Ready to Test',
+    titleFa: 'بیش از ۴۰ نمونه کار زنده روی startstar.ir',
+    titleEn: '40+ Live Projects to Inspect Right Now',
+    descFa: 'همه پروژه‌ها همین حالا به صورت آنلاین قابل مشاهده و بررسی هستند',
+    descEn: 'Preview working sites, bots, and tools directly before you order',
+    href: '#ecosystem',
+    dotClass: 'bg-teal-500',
+  },
+];
 
 interface Repository {
   id: string;
@@ -378,12 +482,16 @@ export default function App() {
   ];
 
   return (
-    <div className={`min-h-screen bg-slate-50 text-slate-900 dark:bg-[#080B11] dark:text-slate-100 transition-colors duration-300 ${isRtl ? 'font-sans' : 'font-en'}`} dir={isRtl ? 'rtl' : 'ltr'}>
+    <div className={`relative min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 dark:bg-[#080B11] dark:text-slate-100 transition-colors duration-300 ${isRtl ? 'font-sans' : 'font-en'}`} dir={isRtl ? 'rtl' : 'ltr'}>
       
-      {/* Background Ambience */}
-      <div className="fixed inset-0 pointer-events-none z-0 radial-grid opacity-60 dark:opacity-40" />
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-indigo-500/10 dark:bg-indigo-600/10 blur-[130px] pointer-events-none rounded-full" />
-      <div className="fixed bottom-0 right-0 w-[500px] h-[350px] bg-cyan-500/10 dark:bg-cyan-600/5 blur-[140px] pointer-events-none rounded-full" />
+      {/* Light Live Moving Ambient Background */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute inset-0 radial-grid animate-grid-drift opacity-80 dark:opacity-45" />
+        <div className="animate-beam-sweep absolute -top-24 -left-1/4 w-[150%] h-[360px] bg-gradient-to-r from-sky-300/20 via-indigo-200/25 to-cyan-300/20 dark:from-indigo-500/10 dark:via-cyan-500/10 dark:to-purple-500/10 blur-[80px]" />
+        <div className="animate-orb-1 absolute -top-20 left-[12%] w-[480px] h-[360px] bg-sky-300/35 dark:bg-indigo-600/15 blur-[120px] rounded-full" />
+        <div className="animate-orb-2 absolute top-[35%] -right-24 w-[460px] h-[380px] bg-indigo-300/30 dark:bg-cyan-600/12 blur-[130px] rounded-full" />
+        <div className="animate-orb-3 absolute -bottom-24 left-[20%] w-[520px] h-[340px] bg-emerald-300/25 dark:bg-violet-600/10 blur-[130px] rounded-full" />
+      </div>
 
       {/* Top Banner: Simple Client Entry & Direct Telegram */}
       <div className="relative z-30 bg-indigo-50/95 dark:bg-indigo-950/60 border-b border-indigo-200/80 dark:border-indigo-500/20 px-4 py-2 text-xs text-indigo-950 dark:text-indigo-200">
@@ -632,12 +740,59 @@ export default function App() {
         </div>
       </section>
 
-      {/* Commercial Services Section */}
-      <ServicesSection
-        isRtl={isRtl}
-        onInspectCategory={handleInspectCategory}
-        onOrderService={handleOrderService}
-      />
+      {/* Main Content Layer above Live Moving Background */}
+      <div className="relative z-10">
+
+        {/* Slowly Moving Highlights Strip (No technical jargon, pauses on hover) */}
+        <section
+          aria-label={isRtl ? 'نگاهی کوتاه به قابلیت‌ها' : 'Highlighted Capabilities'}
+          className="py-7 border-b border-slate-200/80 dark:border-white/5 bg-white/40 dark:bg-slate-950/30 backdrop-blur-sm overflow-hidden"
+        >
+          <div className="marquee-wrap overflow-hidden" dir="ltr">
+            <div className="marquee-track flex items-stretch gap-4 px-2">
+              {[0, 1].map((dupIndex) => (
+                <div
+                  key={dupIndex}
+                  aria-hidden={dupIndex === 1}
+                  className="flex items-stretch gap-4 shrink-0"
+                >
+                  {HIGHLIGHT_STRIPS.map((item) => (
+                    <a
+                      key={`${dupIndex}-${item.id}`}
+                      href={item.href}
+                      target={item.external ? '_blank' : undefined}
+                      rel={item.external ? 'noreferrer' : undefined}
+                      dir={isRtl ? 'rtl' : 'ltr'}
+                      tabIndex={dupIndex === 1 ? -1 : undefined}
+                      className="glass-panel glass-panel-hover w-72 sm:w-80 rounded-2xl p-4 flex flex-col justify-between gap-2 shrink-0 transition-transform duration-300 hover:-translate-y-0.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
+                          <span className={`w-2 h-2 rounded-full ${item.dotClass}`} />
+                          <span>{isRtl ? item.tagFa : item.tagEn}</span>
+                        </span>
+                        <ArrowRight className={`w-3.5 h-3.5 text-slate-400 ${isRtl ? 'rotate-180' : ''}`} />
+                      </div>
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                        {isRtl ? item.titleFa : item.titleEn}
+                      </h4>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
+                        {isRtl ? item.descFa : item.descEn}
+                      </p>
+                    </a>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Commercial Services Section */}
+        <ServicesSection
+          isRtl={isRtl}
+          onInspectCategory={handleInspectCategory}
+          onOrderService={handleOrderService}
+        />
 
       {/* Core Key Ventures (trada & azdast.ir) - strictly without links or extra details */}
       <section id="ventures" className="py-16 px-4 max-w-6xl mx-auto space-y-8 border-b border-slate-200/80 dark:border-white/5">
@@ -712,9 +867,9 @@ export default function App() {
           </h3>
           <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-sm sm:text-base">
             {isRtl ? (
-              'هر کدام از این ۶ سیستم، یک نیاز واقعی کسب‌وکارها را به شکل ساده و کم‌هزینه حل کرده است. اگر به جزئیات فنی علاقه‌مندید، «اسنیپت فنی» هر کارت را باز کنید.'
+              'هر کدام از این ۶ سیستم، یک نیاز واقعی کسب‌وکارها را به شکل ساده و کم‌هزینه حل کرده است. برای دیدن پشت‌صحنه ساخت هر پروژه، بخش «جزئیات بیشتر» را باز کنید.'
             ) : (
-              'Each of these 6 projects solves a real business workflow reliably and affordably. Open the collapsible "Technical Snippet" on any card if you want to inspect engineering details.'
+              'Each of these 6 projects solves a real business workflow reliably and affordably. Open "How It Works" on any card to see more details.'
             )}
           </p>
         </div>
@@ -769,7 +924,7 @@ export default function App() {
                     </p>
                   </div>
 
-                  {/* Collapsible Technical Snippet */}
+                  {/* Smooth Slowly Expanding Details */}
                   <div className="pt-1">
                     <button
                       type="button"
@@ -778,35 +933,41 @@ export default function App() {
                       className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900/80 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-2">
-                        <Code2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                        <span>{isRtl ? 'اسنیپت فنی (معماری و فناوری‌ها)' : 'Technical Snippet (Architecture & Stack)'}</span>
+                        <Info className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                        <span>{isRtl ? 'پشت‌صحنه کار و جزئیات بیشتر' : 'How It Works & More Details'}</span>
                       </span>
                       <ChevronDown
-                        className={`w-4 h-4 text-slate-500 transition-transform duration-200 ${isSnippetOpen ? 'rotate-180' : ''}`}
+                        className={`w-4 h-4 text-slate-500 transition-transform duration-500 ${isSnippetOpen ? 'rotate-180' : ''}`}
                       />
                     </button>
 
-                    {isSnippetOpen && (
-                      <div className="mt-2.5 rounded-2xl bg-slate-900 text-slate-200 p-4 border border-slate-800 space-y-3 text-xs">
-                        <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
-                          <span className="font-mono text-[11px] text-cyan-300">{repo.name} · {repo.language}</span>
-                          <span className="text-[11px] text-slate-400">{isRtl ? repo.statsLabelFa : repo.statsLabelEn}</span>
-                        </div>
-                        <p className="text-slate-300 leading-relaxed">
-                          {isRtl ? repo.technicalHighlightsFa : repo.technicalHighlightsEn}
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {repo.primaryTech.map((t) => (
-                            <span
-                              key={t}
-                              className="text-[11px] font-mono bg-slate-800 text-indigo-300 px-2.5 py-0.5 rounded-full border border-white/10"
-                            >
-                              {t}
-                            </span>
-                          ))}
+                    <div
+                      className={`grid transition-[grid-template-rows,opacity] duration-700 ease-in-out ${
+                        isSnippetOpen ? 'grid-rows-[1fr] opacity-100 mt-2.5' : 'grid-rows-[0fr] opacity-0'
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="rounded-2xl bg-slate-900 text-slate-200 p-4 border border-slate-800 space-y-3 text-xs">
+                          <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+                            <span className="font-mono text-[11px] text-cyan-300">{repo.name} · {repo.language}</span>
+                            <span className="text-[11px] text-slate-400">{isRtl ? repo.statsLabelFa : repo.statsLabelEn}</span>
+                          </div>
+                          <p className="text-slate-300 leading-relaxed">
+                            {isRtl ? repo.technicalHighlightsFa : repo.technicalHighlightsEn}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {repo.primaryTech.map((t) => (
+                              <span
+                                key={t}
+                                className="text-[11px] font-mono bg-slate-800 text-indigo-300 px-2.5 py-0.5 rounded-full border border-white/10"
+                              >
+                                {t}
+                              </span>
+                            ))}
+                          </div>
                         </div>
                       </div>
-                    )}
+                    </div>
                   </div>
                 </div>
 
@@ -1301,8 +1462,8 @@ export default function App() {
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                       {isRtl 
-                        ? 'پاسخ‌گویی ساده و گام‌به‌گام به پرسش‌ها — همراه با اسنیپت فنی جداگانه برای علاقه‌مندان برنامه‌نویسی'
-                        : 'Clear plain-language answers first, with a collapsible Technical Snippet for developers.'}
+                        ? 'پاسخ‌گویی ساده و گام‌به‌گام به پرسش‌ها — همراه با بخش بازشوی «جزئیات بیشتر» در انتهای هر پاسخ'
+                        : 'Clear plain-language answers first, with an expandable "More Details" panel underneath.'}
                     </p>
                   </div>
                   <button
@@ -1399,7 +1560,7 @@ export default function App() {
                     )}
                   </div>
 
-                  {/* Collapsible Technical Snippet */}
+                  {/* Smooth Slowly Expanding Behind-the-Scenes Details */}
                   <div>
                     <button
                       type="button"
@@ -1408,42 +1569,48 @@ export default function App() {
                       className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-2">
-                        <Code2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                        <span>{isRtl ? 'مشاهده اسنیپت فنی (توضیح تخصصی برنامه‌نویسی)' : 'View Technical Snippet (Engineering Explanation)'}</span>
+                        <Info className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                        <span>{isRtl ? 'توضیح کامل‌تر و پشت‌صحنه سیستم' : 'See Behind-the-Scenes Details'}</span>
                       </span>
-                      <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform duration-200 ${showExamTechSnippet ? 'rotate-180' : ''}`} />
+                      <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform duration-500 ${showExamTechSnippet ? 'rotate-180' : ''}`} />
                     </button>
 
-                    {showExamTechSnippet && (
-                      <div className="mt-2.5 rounded-xl bg-slate-950 text-slate-300 p-4 border border-slate-800 text-xs leading-relaxed space-y-2">
-                        <div className="font-mono text-[11px] text-cyan-400">
-                          {examCategory === 'systems' && '// Architecture: Driver-Adapter + Async Worker + Exponential Backoff'}
-                          {examCategory === 'math' && '// Geometry: Signed Tetrahedral Volume via Gauss Divergence Theorem'}
-                          {examCategory === 'physics' && '// Slicer Control: CuraEngine Minimum Layer Time + Tg Cooling'}
+                    <div
+                      className={`grid transition-[grid-template-rows,opacity] duration-700 ease-in-out ${
+                        showExamTechSnippet ? 'grid-rows-[1fr] opacity-100 mt-2.5' : 'grid-rows-[0fr] opacity-0'
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="rounded-xl bg-slate-950 text-slate-300 p-4 border border-slate-800 text-xs leading-relaxed space-y-2">
+                          <div className="font-mono text-[11px] text-cyan-400">
+                            {examCategory === 'systems' && '// Architecture: Driver-Adapter + Async Worker + Exponential Backoff'}
+                            {examCategory === 'math' && '// Geometry: Signed Tetrahedral Volume via Gauss Divergence Theorem'}
+                            {examCategory === 'physics' && '// Slicer Control: CuraEngine Minimum Layer Time + Tg Cooling'}
+                          </div>
+                          {examCategory === 'systems' && (
+                            <p>
+                              {isRtl
+                                ? 'در پروژه Multi_sender از الگوی Driver-Adapter استفاده شده است. هر ارسال‌کننده (Telegram, Bale, Rubika, Eitaa) به عنوان یک Worker ناهمگام مستقل اجرا می‌شود و در زمان Timeout یا Rate Limit با Exponential Backoff ایزوله می‌گردد.'
+                                : 'Multi_sender applies the Driver-Adapter pattern where each messenger runs in an isolated async promise context with exponential backoff on rate limits.'}
+                            </p>
+                          )}
+                          {examCategory === 'math' && (
+                            <p>
+                              {isRtl
+                                ? 'در موتور 3DPRICE فایل‌های STL به مثلث‌های سه‌بعدی تجزیه شده و با قضیه دیورژانس گاوس روی تک‌تک وجوه مثلثی، حجم دقیق بسته با مصرف حافظه بسیار کم محاسبه و در دانسیته پلیمر ضرب می‌شود.'
+                                : '3DPRICE applies the Gauss Divergence Theorem across signed tetrahedral volumes formed by STL triangular facets for O(1) memory volume calculation.'}
+                            </p>
+                          )}
+                          {examCategory === 'physics' && (
+                            <p>
+                              {isRtl
+                                ? 'زمان خنک‌سازی هر لایه با پارامترهای CuraEngine کنترل می‌شود؛ برای لایه‌های زیر ۱۰ ثانیه، توان فن خنک‌کننده روی حداکثر تنظیم می‌گردد تا از دفورمگی حرارتی جلوگیری شود.'
+                                : 'Inter-layer bonding keeps polymer temperatures below distortion thresholds via CuraEngine minimum layer time overrides.'}
+                            </p>
+                          )}
                         </div>
-                        {examCategory === 'systems' && (
-                          <p>
-                            {isRtl
-                              ? 'در پروژه Multi_sender از الگوی Driver-Adapter استفاده شده است. هر ارسال‌کننده (Telegram, Bale, Rubika, Eitaa) به عنوان یک Worker ناهمگام مستقل اجرا می‌شود و در زمان Timeout یا Rate Limit با Exponential Backoff ایزوله می‌گردد.'
-                              : 'Multi_sender applies the Driver-Adapter pattern where each messenger runs in an isolated async promise context with exponential backoff on rate limits.'}
-                          </p>
-                        )}
-                        {examCategory === 'math' && (
-                          <p>
-                            {isRtl
-                              ? 'در موتور 3DPRICE فایل‌های STL به مثلث‌های سه‌بعدی تجزیه شده و با قضیه دیورژانس گاوس روی تک‌تک وجوه مثلثی، حجم دقیق بسته با مصرف حافظه بسیار کم محاسبه و در دانسیته پلیمر ضرب می‌شود.'
-                              : '3DPRICE applies the Gauss Divergence Theorem across signed tetrahedral volumes formed by STL triangular facets for O(1) memory volume calculation.'}
-                          </p>
-                        )}
-                        {examCategory === 'physics' && (
-                          <p>
-                            {isRtl
-                              ? 'زمان خنک‌سازی هر لایه با پارامترهای CuraEngine کنترل می‌شود؛ برای لایه‌های زیر ۱۰ ثانیه، توان فن خنک‌کننده روی حداکثر تنظیم می‌گردد تا از دفورمگی حرارتی جلوگیری شود.'
-                              : 'Inter-layer bonding keeps polymer temperatures below distortion thresholds via CuraEngine minimum layer time overrides.'}
-                          </p>
-                        )}
                       </div>
-                    )}
+                    </div>
                   </div>
                 </div>
 
@@ -1617,6 +1784,7 @@ export default function App() {
           startStar Platform © {new Date().getFullYear()} Ali Aslani (@aliaslany) | All Rights Reserved
         </p>
       </footer>
+      </div>
 
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, Bot, Boxes, Briefcase, ChevronDown, Code2, Cpu, Globe2, Sparkles } from 'lucide-react';
+import { ArrowRight, Bot, Boxes, Briefcase, ChevronDown, Cpu, Globe2, Info, Sparkles } from 'lucide-react';
 import { EcosystemCategory } from './ecosystemData';
 
 export type ServiceTypeId = 'bot' | 'website' | 'platform' | 'ai';
@@ -151,8 +151,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         </h3>
         <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-sm sm:text-base">
           {isRtl
-            ? 'به زبان ساده نیازتان را بگویید؛ ما از طراحی تا راه‌اندازی کامل انجام می‌دهیم و می‌توانید جزئیات فنی هر بخش را در صورت نیاز با اسنیپت فنی ببینید.'
-            : 'Tell us what your business needs in plain language — we handle everything from design to launch, with optional technical snippets for engineering teams.'}
+            ? 'به زبان ساده نیازتان را بگویید؛ ما از طراحی تا راه‌اندازی کامل کنار شما هستیم و می‌توانید جزئیات هر بخش را در ادامه ببینید.'
+            : 'Tell us what your business needs in plain language — we handle everything from design to launch, with clear expandable details below.'}
         </p>
       </div>
 
@@ -216,25 +216,32 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                   ))}
                 </div>
 
-                {/* Collapsible Technical Snippet */}
+                {/* Smooth Slowly Expanding More Details */}
                 <div>
                   <button
                     type="button"
                     onClick={() => toggleSnippet(svc.id)}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors"
+                    aria-expanded={isOpen}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors cursor-pointer"
                   >
-                    <Code2 className="w-3.5 h-3.5" />
-                    <span>{isRtl ? 'اسنیپت فنی (برای افراد فنی)' : 'Technical Snippet'}</span>
-                    <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                    <Info className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
+                    <span>{isRtl ? 'جزئیات بیشتر و پشت‌صحنه کار' : 'More Details & How It Works'}</span>
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-500 ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
-                  {isOpen && (
-                    <pre
-                      dir="ltr"
-                      className="mt-2 p-3 rounded-xl bg-slate-900 text-cyan-300 text-[11px] font-mono overflow-x-auto leading-relaxed border border-slate-800"
-                    >
-                      <code>{isRtl ? svc.snippetFa : svc.snippetEn}</code>
-                    </pre>
-                  )}
+                  <div
+                    className={`grid transition-[grid-template-rows,opacity] duration-700 ease-in-out ${
+                      isOpen ? 'grid-rows-[1fr] opacity-100 mt-2.5' : 'grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <pre
+                        dir="ltr"
+                        className="p-3.5 rounded-xl bg-slate-900 text-cyan-300 text-[11px] font-mono overflow-x-auto leading-relaxed border border-slate-800"
+                      >
+                        <code>{isRtl ? svc.snippetFa : svc.snippetEn}</code>
+                      </pre>
+                    </div>
+                  </div>
                 </div>
               </div>
 
