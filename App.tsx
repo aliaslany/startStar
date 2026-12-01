@@ -7,31 +7,28 @@ import {
   Box,
   Globe,
   BookOpen,
-  Clock,
   Sparkles,
   Terminal,
   ArrowRight,
   Check,
   Copy,
   Zap,
-  Code2,
-  Server,
   RefreshCw,
-  MessageSquare,
   ShieldCheck,
   ChevronRight,
-  Sliders,
   DollarSign,
   Sun,
-  Share2,
   Radio,
   FileCheck2,
   CheckCircle2,
   Flame,
   KeySquare,
-  Network,
-  GitFork
+  Network
 } from 'lucide-react';
+import { EcosystemShowcase } from './EcosystemShowcase';
+import { EcosystemCategory } from './ecosystemData';
+import { ServicesSection, ServiceTypeId } from './ServicesSection';
+import { ProjectInquirySection } from './ProjectInquirySection';
 
 const GithubIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -60,6 +57,12 @@ interface Repository {
   forks: number;
   language: string;
   githubUrl: string;
+  liveUrl: string;
+  secondaryUrl?: {
+    labelFa: string;
+    labelEn: string;
+    url: string;
+  };
   primaryTech: string[];
   businessValueFa: string;
   businessValueEn: string;
@@ -76,6 +79,20 @@ export default function App() {
 
   // Active Demo Sandbox Tab
   const [activeTab, setActiveTab] = useState<'multi_sender' | 'quotes' | '3dprice' | 'locatime' | 'exambuddy'>('multi_sender');
+
+  // Ecosystem & Inquiry state
+  const [ecosystemCategory, setEcosystemCategory] = useState<'all' | EcosystemCategory>('all');
+  const [inquiryService, setInquiryService] = useState<ServiceTypeId>('bot');
+
+  const handleInspectCategory = (category: EcosystemCategory) => {
+    setEcosystemCategory(category);
+    document.getElementById('ecosystem')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleOrderService = (serviceType: ServiceTypeId) => {
+    setInquiryService(serviceType);
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   // Copied state indicator
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -190,6 +207,7 @@ export default function App() {
       forks: 0,
       language: 'JavaScript / Node.js',
       githubUrl: 'https://github.com/aliaslany/Multi_sender',
+      liveUrl: 'https://multisender.startstar.ir',
       primaryTech: ['Node.js', 'Modular Drivers', 'Multi-Platform APIs', 'Resilience Patterns'],
       businessValueFa: 'حل قطعی چالش تکه‌تکه‌شدن کاربران در پیام‌رسان‌های مختلف. یک بار محتوا منتشر می‌شود و همزمان در کانال‌های بین‌المللی و بومی با گزارش خطای مجزا پخش می‌گردد.',
       businessValueEn: 'Eliminates platform fragmentation in Iranian and global messaging. Publish once to reach users across all ecosystems with zero crosstalk or single-point failures.',
@@ -212,6 +230,12 @@ export default function App() {
       forks: 1,
       language: 'Python',
       githubUrl: 'https://github.com/aliaslany/hydra-sender',
+      liveUrl: 'https://hydra.startstar.ir',
+      secondaryUrl: {
+        labelFa: 'داشبورد زنده',
+        labelEn: 'Live Dashboard',
+        url: 'https://dash.startstar.ir',
+      },
       primaryTech: ['Python', 'GitHub Actions CI/CD Cron', 'Reverse Engineering', 'Serverless'],
       businessValueFa: 'هزینه نگهداری سرور را به صفر رسانده است. نیازی به خرید سرور مجازی (VPS) ماهانه ندارد و به صورت خودکار تغییرات بازار را مانیتور و هشدار فوری ارسال می‌کند.',
       businessValueEn: 'Operates with 0$ monthly hosting expenses by orchestrating high-frequency scheduled runs natively inside GitHub Actions workflows.',
@@ -234,6 +258,7 @@ export default function App() {
       forks: 1,
       language: 'TypeScript / React',
       githubUrl: 'https://github.com/aliaslany/3DPRICE',
+      liveUrl: 'https://3dprice.startstar.ir',
       primaryTech: ['TypeScript', 'React', 'CuraEngine', 'Three.js / WebGL', 'Industrial SaaS'],
       businessValueFa: 'کاهش زمان صدور پیش‌فاکتور از ۳۰ دقیقه کار دستی توسط اپراتور به چند ثانیه آنلاین. مشتری بلافاصله حجم، وزن متریال و زمان ساخت را می‌بیند.',
       businessValueEn: 'Transforms a manual 30-minute slicing workflow into a sub-second instant customer quote, driving direct conversions for manufacturing bureaus.',
@@ -256,6 +281,7 @@ export default function App() {
       forks: 0,
       language: 'Python / Shell / Worker',
       githubUrl: 'https://github.com/aliaslany/nastaliq',
+      liveUrl: 'https://nastaliq.startstar.ir',
       primaryTech: ['Cloudflare Workers', 'Pango/Cairo', 'Python', 'GitHub Actions', 'Telegram API'],
       businessValueFa: 'حل یکی از بزرگ‌ترین چالش‌های وب فارسی (نبود رندر دقیق خط نستعلیق روی دستگاه‌ها) به روش ابری بدون نیاز به سرور سنگین گرافیکی.',
       businessValueEn: 'Solves complex Persian nastaliq character kerning and cursive compounding via a lightweight edge-to-headless pipeline, keeping running costs at zero.',
@@ -278,6 +304,7 @@ export default function App() {
       forks: 0,
       language: 'HTML / Static Data',
       githubUrl: 'https://github.com/aliaslany/persian-quotes',
+      liveUrl: 'https://quotes.startstar.ir',
       primaryTech: ['Static JSON API', 'Open Data', 'Zero-Backend Architecture', 'CDN Ready'],
       businessValueFa: 'زیرساخت عمومی و رایگان برای تمام توسعه‌دهندگان اپلیکیشن‌های فارسی؛ بدون نیاز به API Key، بدون محدودیت نرخ درخواست (Rate Limit) و با سرعت شبکه CDN.',
       businessValueEn: 'Zero-friction open infrastructure for mobile and web developers. Ultra-fast CDN distribution with zero subscription costs and zero rate limitations.',
@@ -300,6 +327,7 @@ export default function App() {
       forks: 0,
       language: 'CSS / TypeScript',
       githubUrl: 'https://github.com/aliaslany/locatime',
+      liveUrl: 'https://ipt.startstar.ir',
       primaryTech: ['TypeScript', 'Sensory UI/UX', 'Astronomical Math', 'Geolocation APIs'],
       businessValueFa: 'نمایش خلاقانه اطلاعات مکانی و هویتی کاربر به عنوان یک سرویس زنده در دامنه startStar، ارتقای تصویر برند فنی نزد ذینفعان و کارفرمایان.',
       businessValueEn: 'Delivers a sensory, real-time spatial presentation in production at startstar.ir, establishing top-tier design polish and mathematical UI precision.',
@@ -319,20 +347,23 @@ export default function App() {
       <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-indigo-600/10 blur-[130px] pointer-events-none rounded-full" />
       <div className="fixed bottom-0 right-0 w-[500px] h-[350px] bg-cyan-600/5 blur-[140px] pointer-events-none rounded-full" />
 
-      {/* Top Banner: Security & Governance Compliance */}
-      <div className="relative z-30 bg-emerald-950/40 border-b border-emerald-500/20 px-4 py-2 text-xs text-emerald-300 flex items-center justify-between">
+      {/* Top Banner: Commercial Studio & Live Network Status */}
+      <div className="relative z-30 bg-indigo-950/50 border-b border-indigo-500/20 px-4 py-2 text-xs text-indigo-200 flex items-center justify-between">
         <div className="max-w-6xl mx-auto w-full flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+            <Sparkles className="w-4 h-4 text-cyan-400 shrink-0" />
             <span>
-              {isRtl 
-                ? 'امنیت احراز هویت تایید شد: کلیدهای حساس و پیکربندی فایربیس به متغیرهای محیطی امن منتقل و محافظت شدند.'
-                : 'Security Verified: Hardcoded credentials mitigated & moved to secure client/server environment variables.'}
+              {isRtl
+                ? 'استودیو مهندسی startStar: آماده پذیرش سفارش ساخت ربات، وب‌سایت، پلتفرم SaaS و نرم‌افزار اختصاصی'
+                : 'startStar Engineering Studio: Accepting Commissions for Bots, Websites, SaaS Platforms & Custom Software'}
             </span>
           </div>
-          <span className="hidden sm:inline-block font-mono text-[11px] bg-emerald-900/50 px-2 py-0.5 rounded border border-emerald-500/30">
-            GH-SECRET-SCAN-01: RESOLVED
-          </span>
+          <a
+            href="#ecosystem"
+            className="hidden sm:inline-block font-mono text-[11px] bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-500/30 transition-colors"
+          >
+            40+ LIVE SUBDOMAINS
+          </a>
         </div>
       </div>
 
@@ -353,37 +384,37 @@ export default function App() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-bold text-white text-base tracking-tight">
-                  {isRtl ? 'علی اصلانی' : 'Ali Aslani'}
+                  {isRtl ? 'استودیو startStar' : 'startStar Studio'}
                 </h1>
                 <span className="text-xs text-slate-400 font-mono">@aliaslany</span>
               </div>
               <p className="text-xs text-indigo-300 hidden sm:block">
-                {isRtl ? 'معمار سیستم‌های توزیع‌شده و اتوماسیون ابری' : 'Systems & Cloud Automation Architect'}
+                {isRtl ? 'توسعه ربات، وب‌سایت، پلتفرم و نرم‌افزار اختصاصی' : 'Bots, Websites, Platforms & Cloud Software'}
               </p>
             </div>
           </div>
 
           {/* Navigation Links */}
-          <nav className="hidden md:flex items-center gap-6 text-sm text-slate-300">
-            <a href="#ventures" className="hover:text-indigo-400 transition-colors">
-              {isRtl ? 'پروژه‌های اصلی' : 'Core Ventures'}
+          <nav className="hidden md:flex items-center gap-5 text-sm text-slate-300">
+            <a href="#services" className="hover:text-indigo-400 transition-colors">
+              {isRtl ? 'خدمات و سفارش' : 'Services'}
             </a>
             <a href="#showcase" className="hover:text-indigo-400 transition-colors">
-              {isRtl ? '۶ پروژه پرچمدار' : 'Top 6 Repositories'}
+              {isRtl ? '۶ پروژه پرچمدار' : 'Flagship 6'}
+            </a>
+            <a href="#ecosystem" className="hover:text-cyan-300 text-cyan-400 font-medium transition-colors">
+              {isRtl ? 'همه زیردامنه‌ها (۴۰)' : 'All Subdomains (40)'}
             </a>
             <a href="#sandbox" className="hover:text-indigo-400 transition-colors">
-              {isRtl ? 'لابراتوار تعاملی' : 'Interactive Lab'}
-            </a>
-            <a href="#principles" className="hover:text-indigo-400 transition-colors">
-              {isRtl ? 'ارزش برای ذینفعان' : 'Stakeholder Value'}
+              {isRtl ? 'لابراتوار زنده' : 'Sandbox'}
             </a>
             <a href="#contact" className="hover:text-indigo-400 transition-colors">
-              {isRtl ? 'همکاری' : 'Collaborate'}
+              {isRtl ? 'ثبت سفارش' : 'Order'}
             </a>
           </nav>
 
           {/* Action buttons */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => setLang(l => l === 'fa' ? 'en' : 'fa')}
               className="px-2.5 py-1.5 rounded-lg border border-white/10 text-xs font-medium text-slate-200 hover:bg-white/5 transition-all flex items-center gap-1.5"
@@ -397,21 +428,19 @@ export default function App() {
               href="https://www.linkedin.com/in/aliaslanik/"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 bg-[#0A66C2]/15 hover:bg-[#0A66C2]/25 border border-[#0A66C2]/30 text-[#70b5f9] px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
+              className="hidden sm:flex items-center gap-1.5 bg-[#0A66C2]/15 hover:bg-[#0A66C2]/25 border border-[#0A66C2]/30 text-[#70b5f9] px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
               title="LinkedIn: aliaslanik"
             >
               <LinkedinIcon className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">LinkedIn</span>
+              <span>LinkedIn</span>
             </a>
 
             <a
-              href="https://github.com/aliaslany"
-              target="_blank"
-              rel="noreferrer"
+              href="#contact"
               className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded-lg text-xs font-medium shadow-md shadow-indigo-600/20 transition-all"
             >
-              <GithubIcon className="w-4 h-4" />
-              <span className="hidden sm:inline">{isRtl ? 'گیت‌هاب من' : 'GitHub'}</span>
+              <Send className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
+              <span>{isRtl ? 'سفارش پروژه' : 'Start Project'}</span>
             </a>
           </div>
 
@@ -427,8 +456,8 @@ export default function App() {
             <Sparkles className="w-3.5 h-3.5 text-indigo-400 animate-pulse" />
             <span>
               {isRtl 
-                ? 'پلتفرم startStar: ارائه شایستگی‌های مهندسی برای مدیران فنی، تیم‌های محصول و سرمایه‌گذاران'
-                : 'startStar Platform: Production Engineering Portfolio for Stakeholders & Leaders'}
+                ? 'مهندسی تجاری-فنی startStar: از ایده و نمونه زنده تا تحویل محصول نهایی'
+                : 'startStar Commercial-Technical Studio: From Architecture & Live Prototype to Production'}
             </span>
           </div>
 
@@ -436,11 +465,11 @@ export default function App() {
           <h2 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-[1.2]">
             {isRtl ? (
               <>
-                معماری سیستم‌های <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-indigo-300">مقیاس‌پذیر، توزیع‌شده</span> و ابری
+                طراحی و ساخت <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-indigo-300">ربات، وب‌سایت، پلتفرم</span> و نرم‌افزار اختصاصی
               </>
             ) : (
               <>
-                Architecting <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-indigo-300">Resilient, Distributed</span> & Serverless Systems
+                Custom <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-indigo-300">Bots, Websites, Platforms</span> & Scalable Software
               </>
             )}
           </h2>
@@ -448,24 +477,24 @@ export default function App() {
           {/* Subtitle */}
           <p className="max-w-3xl mx-auto text-slate-400 text-base sm:text-lg leading-relaxed">
             {isRtl ? (
-              'تمرکز من بر حل مسائل پیچیده اکوسیستم ارتباطی و نرم‌افزاری است: از طراحی پل‌های چندپیام‌رسانه مقاوم در برابر قطعی، تا اسلایسینگ سه‌بعدی صنعتی بدون سرور و سامانه‌های پایش بازار با کمترین هزینه نگهداری.'
+              'ساخت ربات‌های هوشمند تلگرام و پیام‌رسان‌های داخلی، وب‌سایت‌ها و فروشگاه‌های مدرن، سامانه‌های محاسباتی و هوش مصنوعی با معماری کم‌هزینه سرورلس — تمام ۴۰ نمونه کار ما همین حالا به‌صورت زنده روی زیردامنه‌های startstar.ir قابل بررسی است.'
             ) : (
-              'Specialized in building mission-critical bridges and automations: from decoupled multi-messenger fanout engines and industrial 3D slicing SaaS to zero-cost serverless data crawlers.'
+              'We engineer resilient Telegram & messaging bots, modern web storefronts, custom SaaS platforms, and serverless Cloudflare/AI systems — with 40 live projects you can inspect right now across *.startstar.ir.'
             )}
           </p>
 
           {/* Quick Metrics Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto pt-6">
             <div className="glass-panel p-4 rounded-2xl text-center">
-              <div className="text-2xl sm:text-3xl font-extrabold text-indigo-400">۶</div>
+              <div className="text-2xl sm:text-3xl font-extrabold text-cyan-400">۴۰+</div>
               <div className="text-xs text-slate-400 mt-1 font-medium">
-                {isRtl ? 'پروژه شاخص مهندسی' : 'Flagship Architectures'}
+                {isRtl ? 'پروژه و زیردامنه زنده' : 'Live Subdomains & Projects'}
               </div>
             </div>
             <div className="glass-panel p-4 rounded-2xl text-center">
-              <div className="text-2xl sm:text-3xl font-extrabold text-cyan-400">۳۷+</div>
+              <div className="text-2xl sm:text-3xl font-extrabold text-indigo-400">۶</div>
               <div className="text-xs text-slate-400 mt-1 font-medium">
-                {isRtl ? 'ریپازیتوری عمومی و ابزار' : 'Public Repositories'}
+                {isRtl ? 'سامانه پرچمدار تجاری-فنی' : 'Flagship Architectures'}
               </div>
             </div>
             <div className="glass-panel p-4 rounded-2xl text-center">
@@ -475,33 +504,47 @@ export default function App() {
               </div>
             </div>
             <div className="glass-panel p-4 rounded-2xl text-center">
-              <div className="text-2xl sm:text-3xl font-extrabold text-purple-400">۰$</div>
+              <div className="text-2xl sm:text-3xl font-extrabold text-purple-400">۹۰٪-</div>
               <div className="text-xs text-slate-400 mt-1 font-medium">
-                {isRtl ? 'هزینه نگهداری سرورلس' : 'Monthly Hosting Waste'}
+                {isRtl ? 'صرفه‌جویی در هزینه سرور' : 'Infra Cost Reduction'}
               </div>
             </div>
           </div>
 
           {/* Action CTAs */}
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
+          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-4">
             <a
-              href="#showcase"
+              href="#contact"
               className="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-3 rounded-xl font-medium text-sm transition-all shadow-lg shadow-indigo-600/25 flex items-center gap-2"
             >
-              <span>{isRtl ? 'بررسی ۶ پروژه برتر' : 'Explore Top 6 Repositories'}</span>
+              <span>{isRtl ? 'سفارش ساخت پروژه' : 'Request Project Quote'}</span>
               <ChevronRight className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
             </a>
             <a
-              href="#sandbox"
-              className="glass-panel hover:bg-white/5 border border-white/10 px-6 py-3 rounded-xl font-medium text-sm text-slate-200 transition-all flex items-center gap-2"
+              href="#ecosystem"
+              className="glass-panel hover:bg-white/5 border border-cyan-500/30 px-6 py-3 rounded-xl font-medium text-sm text-cyan-200 transition-all flex items-center gap-2"
             >
-              <Terminal className="w-4 h-4 text-cyan-400" />
-              <span>{isRtl ? 'تست تعاملی در مرورگر' : 'Live Interactive Lab'}</span>
+              <Globe className="w-4 h-4 text-cyan-400" />
+              <span>{isRtl ? 'مشاهده ۴۰ زیردامنه زنده' : 'Browse 40 Live Subdomains'}</span>
+            </a>
+            <a
+              href="#sandbox"
+              className="glass-panel hover:bg-white/5 border border-white/10 px-5 py-3 rounded-xl font-medium text-sm text-slate-200 transition-all flex items-center gap-2"
+            >
+              <Terminal className="w-4 h-4 text-indigo-400" />
+              <span>{isRtl ? 'تست تعاملی' : 'Interactive Lab'}</span>
             </a>
           </div>
 
         </div>
       </section>
+
+      {/* Commercial Services Section */}
+      <ServicesSection
+        isRtl={isRtl}
+        onInspectCategory={handleInspectCategory}
+        onOrderService={handleOrderService}
+      />
 
       {/* Core Key Ventures (trada & azdast.ir) - strictly without links or extra details */}
       <section id="ventures" className="py-16 px-4 max-w-6xl mx-auto space-y-8 border-b border-white/5">
@@ -656,17 +699,41 @@ export default function App() {
               </div>
 
               {/* Footer: CTAs */}
-              <div className="pt-6 mt-6 border-t border-white/5 flex items-center justify-between gap-3">
-                <a
-                  href={repo.githubUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-1.5 text-xs font-medium text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl transition-all border border-white/10"
-                >
-                  <GithubIcon className="w-4 h-4" />
-                  <span>{isRtl ? 'مشاهده در گیت‌هاب' : 'View Code'}</span>
-                  <ExternalLink className="w-3 h-3 text-slate-400" />
-                </a>
+              <div className="pt-6 mt-6 border-t border-white/5 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={repo.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-1.5 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 rounded-xl transition-all shadow-sm"
+                  >
+                    <Globe className="w-3.5 h-3.5" />
+                    <span>{isRtl ? 'سایت زنده' : 'Open Live'}</span>
+                    <ExternalLink className="w-3 h-3 opacity-80" />
+                  </a>
+
+                  {repo.secondaryUrl && (
+                    <a
+                      href={repo.secondaryUrl.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-1 text-xs font-medium text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 px-3 py-2 rounded-xl transition-all"
+                    >
+                      <span>{isRtl ? repo.secondaryUrl.labelFa : repo.secondaryUrl.labelEn}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+
+                  <a
+                    href={repo.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-1.5 text-xs font-medium text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl transition-all border border-white/10"
+                  >
+                    <GithubIcon className="w-4 h-4" />
+                    <span>{isRtl ? 'کد' : 'Code'}</span>
+                  </a>
+                </div>
 
                 {repo.demoTab && (
                   <button
@@ -674,7 +741,7 @@ export default function App() {
                       setActiveTab(repo.demoTab as any);
                       document.getElementById('sandbox')?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className="flex items-center gap-1.5 text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
+                    className="flex items-center gap-1.5 text-xs font-medium text-cyan-400 hover:text-cyan-300 hover:underline"
                   >
                     <span>{isRtl ? 'تست در لابراتوار' : 'Run in Sandbox'}</span>
                     <ArrowRight className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
@@ -687,6 +754,15 @@ export default function App() {
         </div>
 
       </section>
+
+      {/* All 40 Live Subdomains & Projects Directory */}
+      <EcosystemShowcase
+        isRtl={isRtl}
+        copiedId={copiedId}
+        onCopy={handleCopy}
+        selectedCategory={ecosystemCategory}
+        onSelectCategory={setEcosystemCategory}
+      />
 
       {/* Interactive Sandbox Lab (100% Client-Side on GitHub Pages) */}
       <section id="sandbox" className="py-20 px-4 bg-gradient-to-b from-transparent via-[#0d121f] to-transparent border-y border-white/5">
@@ -1208,15 +1284,17 @@ export default function App() {
         </div>
       </section>
 
-      {/* Stakeholder Value & Why Hire Ali Aslani */}
-      <section id="principles" className="py-20 px-4 max-w-5xl mx-auto space-y-12">
+      {/* Commercial Value & Commissioning Workflow */}
+      <section id="principles" className="py-20 px-4 max-w-6xl mx-auto space-y-12">
         <div className="text-center space-y-3">
           <div className="inline-flex items-center gap-1.5 text-purple-400 text-xs font-semibold uppercase tracking-wider">
             <Zap className="w-4 h-4" />
-            <span>{isRtl ? 'مزیت رقابتی و ارزش برای ذینفعان' : 'Why Stakeholders Choose Ali Aslani'}</span>
+            <span>{isRtl ? 'چرا سفارش پروژه به startStar؟' : 'Why Commission With startStar'}</span>
           </div>
           <h3 className="text-2xl sm:text-4xl font-bold text-white">
-            {isRtl ? 'چرا همکاری با من برای پروژه‌های بزرگ به صرفه است؟' : 'Engineering Principles Delivering Measurable Business ROI'}
+            {isRtl
+              ? 'کیفیت مهندسی، هزینه نگهداری ناچیز و تحویل قابل اتکا'
+              : 'Production Engineering Built for Business ROI'}
           </h3>
         </div>
 
@@ -1226,13 +1304,13 @@ export default function App() {
               <DollarSign className="w-6 h-6" />
             </div>
             <h4 className="text-base font-bold text-white">
-              {isRtl ? 'کاهش شدید هزینه‌های زیرساخت ابری' : 'Zero-Waste Cloud Economics'}
+              {isRtl ? 'کاهش تا ۹۰٪ هزینه‌های زیرساخت ابری' : 'Zero-Waste Cloud Economics'}
             </h4>
             <p className="text-xs text-slate-400 leading-relaxed">
               {isRtl ? (
-                'با تکیه بر معماری بدون سرور (Serverless GitHub Actions و Cloudflare Workers)، نیازی به اجاره سرورهای گران‌قیمت ۲۴ ساعته برای کراولرها و ربات‌ها نیست. هزینه‌های ماهانه تا ۹۰٪ کاهش می‌یابد.'
+                'با تکیه بر معماری بدون سرور (Cloudflare Workers و GitHub Actions)، برای ربات‌ها و کراولرهای شما نیازی به پرداخت هزینه‌های سنگین سرور ۲۴ ساعته ماهانه نیست.'
               ) : (
-                'By leveraging ephemeral CI/CD runners and Cloudflare Edge webhooks, 24/7 idle VPS expenses are virtually eliminated, slashing monthly burn rates.'
+                'By leveraging Cloudflare Edge Workers and ephemeral runners, ongoing VPS expenses are drastically minimized for bots, APIs, and web storefronts.'
               )}
             </p>
           </div>
@@ -1242,13 +1320,13 @@ export default function App() {
               <Layers className="w-6 h-6" />
             </div>
             <h4 className="text-base font-bold text-white">
-              {isRtl ? 'تسلط همزمان بر اکوسیستم داخلی و بین‌المللی' : 'Bilingual Ecosystem Mastery'}
+              {isRtl ? 'تسلط کامل بر اکوسیستم داخلی و جهانی' : 'Domestic & Global Stack Mastery'}
             </h4>
             <p className="text-xs text-slate-400 leading-relaxed">
               {isRtl ? (
-                'شناخت عمیق پیچیدگی‌های بومی (بله، روبیکا، ایتا، دیوار، درگاه‌های کارت‌به‌کارت بانکی) در کنار متدهای مدرن جهانی (React 19، TypeScript، کورا، پایتون).'
+                'پیاده‌سازی یکپارچه پیام‌رسان‌ها و سرویس‌های بومی (تلگرام، بله، روبیکا، ایتا، دیوار و تایید تراکنش بانکی) در کنار فناوری‌های مدرن روز (React 19، Next.js، پایتون، هوش مصنوعی).'
               ) : (
-                'Deep navigation of specialized domestic platforms (Divar, Bale, Rubika, Eitaa, card verification) married with modern global web standards.'
+                'Seamless integration across regional APIs (Telegram, Bale, Rubika, Eitaa, payment verification) and modern stacks (React 19, Next.js, Python, AI/RAG).'
               )}
             </p>
           </div>
@@ -1258,80 +1336,73 @@ export default function App() {
               <ShieldCheck className="w-6 h-6" />
             </div>
             <h4 className="text-base font-bold text-white">
-              {isRtl ? 'تعهد بالا به کیفیت کد و امنیت' : 'Security & Code Rigor'}
+              {isRtl ? 'شفافیت کامل و پیش‌نمایش زنده پیش از تحویل' : 'Transparent Delivery & Live Previews'}
             </h4>
             <p className="text-xs text-slate-400 leading-relaxed">
               {isRtl ? (
-                'پیاده‌سازی تایپینگ دقیق TypeScript، ایزولاسیون کامل کلیدهای حساس و اعتبارسنجی مداوم خطاهای امنیتی بر اساس استانداردهای مخازن مدرن گیت‌هاب.'
+                'پیشرفت پروژه را گام‌به‌گام روی آدرس دمو زنده مشاهده و تست می‌کنید و در پایان سورس‌کد تمیز، مستندات و دسترسی کامل به شما تحویل داده می‌شود.'
               ) : (
-                'Strict TypeScript enforcement, clean modular architecture, and proactive secret-scanning mitigation ensuring safe production rollouts.'
+                'Review live staging builds on dedicated subdomains throughout development, culminating in clean TypeScript/Python source handover and deployment.'
               )}
             </p>
           </div>
         </div>
-      </section>
 
-      {/* Stakeholder Connect & Collaboration CTA */}
-      <section id="contact" className="py-20 px-4 border-t border-white/5">
-        <div className="max-w-4xl mx-auto glass-panel rounded-3xl p-8 sm:p-12 text-center space-y-6 border border-indigo-500/30 relative overflow-hidden">
-          
-          <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="w-16 h-16 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 mx-auto flex items-center justify-center text-indigo-400">
-            <MessageSquare className="w-8 h-8" />
-          </div>
-
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-            {isRtl ? 'آماده همکاری در پروژه‌های سطح بالا و مشاوره معماری' : 'Available for High-Impact Roles & Consulting'}
-          </h3>
-
-          <p className="text-slate-300 max-w-xl mx-auto text-sm leading-relaxed">
-            {isRtl ? (
-              'اگر به دنبال ساخت سیستم‌های پیام‌رسان توزیع‌شده، اتوماسیون‌های پردازش داده بدون هزینه سرور، یا موتورهای محاسباتی سه‌بعدی و تجاری هستید، آماده تبادل نظر هستیم.'
-            ) : (
-              'Let’s discuss how distributed messaging, resilient scraping pipelines, or CAD-driven SaaS can accelerate your product roadmap.'
-            )}
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-            <a
-              href="https://www.linkedin.com/in/aliaslanik/"
-              target="_blank"
-              rel="noreferrer"
-              className="bg-[#0A66C2] hover:bg-[#004182] text-white px-6 py-3 rounded-xl font-medium text-sm transition-all shadow-lg flex items-center gap-2"
-            >
-              <LinkedinIcon className="w-4 h-4" />
-              <span>LinkedIn: aliaslanik</span>
-            </a>
-
-            <a
-              href="https://github.com/aliaslany"
-              target="_blank"
-              rel="noreferrer"
-              className="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-3 rounded-xl font-medium text-sm transition-all shadow-lg flex items-center gap-2"
-            >
-              <GithubIcon className="w-4 h-4" />
-              <span>GitHub: @aliaslany</span>
-            </a>
-
-            <a
-              href="mailto:a77aslani@gmail.com"
-              className="glass-panel hover:bg-white/10 px-6 py-3 rounded-xl font-medium text-sm text-slate-200 transition-all border border-white/10 flex items-center gap-2"
-            >
-              <Send className="w-4 h-4 text-cyan-400" />
-              <span>a77aslani@gmail.com</span>
-            </a>
-          </div>
-
+        {/* 3-Step Delivery Process */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          {[
+            {
+              step: '01',
+              titleFa: 'تحلیل نیاز و پیشنهاد معماری',
+              titleEn: 'Scoping & Architecture Plan',
+              descFa: 'بررسی دقیق هدف تجاری شما، انتخاب تکنولوژی به‌صرفه و اعلام زمان و هزینه شفاف.',
+              descEn: 'Clarify your business goals, select the leanest architecture, and lock timeline & scope.',
+            },
+            {
+              step: '02',
+              titleFa: 'توسعه و پیش‌نمایش زنده',
+              titleEn: 'Build & Live Staging Preview',
+              descFa: 'ساخت ماژولار ربات، سایت یا نرم‌افزار و تست آنلاین شما روی زیر‌دامنه دمو پیش از انتشار.',
+              descEn: 'Iterative development with live staging previews so you test real flows early.',
+            },
+            {
+              step: '03',
+              titleFa: 'استقرار نهایی و تحویل کامل',
+              titleEn: 'Production Launch & Handover',
+              descFa: 'اتصال دامنه، راه‌اندازی Cloudflare/سرور، تحویل سورس و آموزش مدیریت سامانه.',
+              descEn: 'Domain & edge setup, clean codebase ownership, documentation, and operational handover.',
+            },
+          ].map((item) => (
+            <div key={item.step} className="glass-panel rounded-2xl p-5 border border-white/10 flex items-start gap-4">
+              <span className="font-mono text-sm font-extrabold text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2.5 py-1 rounded-lg shrink-0">
+                {item.step}
+              </span>
+              <div className="space-y-1">
+                <h5 className="text-sm font-bold text-white">{isRtl ? item.titleFa : item.titleEn}</h5>
+                <p className="text-xs text-slate-400 leading-relaxed">{isRtl ? item.descFa : item.descEn}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
+
+      {/* Commercial Project Inquiry & Brief Builder */}
+      <ProjectInquirySection
+        isRtl={isRtl}
+        selectedService={inquiryService}
+        onSelectService={setInquiryService}
+        copiedId={copiedId}
+        onCopy={handleCopy}
+        githubIcon={<GithubIcon className="w-4 h-4" />}
+        linkedinIcon={<LinkedinIcon className="w-4 h-4" />}
+      />
 
       {/* Footer */}
       <footer className="py-8 px-4 border-t border-white/5 text-center text-xs text-slate-500 space-y-2">
         <p>
           {isRtl 
-            ? 'توسعه‌یافته با React 19، Tailwind CSS v4، و طراحی اختصاصی برای استقرار خودکار روی GitHub Pages'
-            : 'Crafted with React 19 & Tailwind CSS v4, optimized for continuous deployment to GitHub Pages.'}
+            ? 'استودیو مهندسی startStar | طراحی و توسعه ربات، وب‌سایت، پلتفرم SaaS و نرم‌افزارهای سفارشی'
+            : 'startStar Engineering Studio | Custom Bots, Websites, SaaS Platforms & Software Delivery'}
         </p>
         <p className="font-mono text-[11px] text-slate-600">
           startStar Platform © {new Date().getFullYear()} Ali Aslani (@aliaslany) | All Rights Reserved
