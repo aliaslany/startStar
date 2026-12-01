@@ -18,12 +18,17 @@ import {
   ChevronRight,
   DollarSign,
   Sun,
+  Moon,
   Radio,
   FileCheck2,
   CheckCircle2,
   Flame,
   KeySquare,
-  Network
+  Network,
+  Code2,
+  ChevronDown,
+  MessageCircle,
+  Megaphone
 } from 'lucide-react';
 import { EcosystemShowcase } from './EcosystemShowcase';
 import { EcosystemCategory } from './ecosystemData';
@@ -76,6 +81,39 @@ interface Repository {
 export default function App() {
   const [lang, setLang] = useState<Language>('fa');
   const isRtl = lang === 'fa';
+
+  // Light / Dark Mode State synced with <html> class & localStorage
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      return localStorage.getItem('startstar-theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('startstar-theme', theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  const toggleTheme = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'));
+
+  // Collapsible Technical Snippet states
+  const [openFlagshipSnippets, setOpenFlagshipSnippets] = useState<Record<string, boolean>>({});
+  const [showExamTechSnippet, setShowExamTechSnippet] = useState(false);
+
+  const toggleFlagshipSnippet = (id: string) => {
+    setOpenFlagshipSnippets(prev => ({ ...prev, [id]: !prev[id] }));
+  };
 
   // Active Demo Sandbox Tab
   const [activeTab, setActiveTab] = useState<'multi_sender' | 'quotes' | '3dprice' | 'locatime' | 'exambuddy'>('multi_sender');
@@ -340,87 +378,120 @@ export default function App() {
   ];
 
   return (
-    <div className={`min-h-screen bg-[#080B11] text-slate-100 ${isRtl ? 'font-sans' : 'font-en'}`} dir={isRtl ? 'rtl' : 'ltr'}>
+    <div className={`min-h-screen bg-slate-50 text-slate-900 dark:bg-[#080B11] dark:text-slate-100 transition-colors duration-300 ${isRtl ? 'font-sans' : 'font-en'}`} dir={isRtl ? 'rtl' : 'ltr'}>
       
       {/* Background Ambience */}
-      <div className="fixed inset-0 pointer-events-none z-0 radial-grid opacity-40" />
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-indigo-600/10 blur-[130px] pointer-events-none rounded-full" />
-      <div className="fixed bottom-0 right-0 w-[500px] h-[350px] bg-cyan-600/5 blur-[140px] pointer-events-none rounded-full" />
+      <div className="fixed inset-0 pointer-events-none z-0 radial-grid opacity-60 dark:opacity-40" />
+      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-indigo-500/10 dark:bg-indigo-600/10 blur-[130px] pointer-events-none rounded-full" />
+      <div className="fixed bottom-0 right-0 w-[500px] h-[350px] bg-cyan-500/10 dark:bg-cyan-600/5 blur-[140px] pointer-events-none rounded-full" />
 
-      {/* Top Banner: Commercial Studio & Live Network Status */}
-      <div className="relative z-30 bg-indigo-950/50 border-b border-indigo-500/20 px-4 py-2 text-xs text-indigo-200 flex items-center justify-between">
-        <div className="max-w-6xl mx-auto w-full flex items-center justify-between gap-4">
+      {/* Top Banner: Simple Client Entry & Direct Telegram */}
+      <div className="relative z-30 bg-indigo-50/95 dark:bg-indigo-950/60 border-b border-indigo-200/80 dark:border-indigo-500/20 px-4 py-2 text-xs text-indigo-950 dark:text-indigo-200">
+        <div className="max-w-6xl mx-auto w-full flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-cyan-400 shrink-0" />
+            <Sparkles className="w-4 h-4 text-indigo-600 dark:text-cyan-400 shrink-0" />
             <span>
               {isRtl
-                ? 'استودیو مهندسی startStar: آماده پذیرش سفارش ساخت ربات، وب‌سایت، پلتفرم SaaS و نرم‌افزار اختصاصی'
-                : 'startStar Engineering Studio: Accepting Commissions for Bots, Websites, SaaS Platforms & Custom Software'}
+                ? 'استودیو startStar: سفارش ربات هوشمند، وب‌سایت، پلتفرم و نرم‌افزار اختصاصی — ساده، سریع و آماده رشد کسب‌وکار شما'
+                : 'startStar Studio: Custom Bots, Websites, Platforms & Software — practical solutions built for business growth'}
             </span>
           </div>
-          <a
-            href="#ecosystem"
-            className="hidden sm:inline-block font-mono text-[11px] bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-500/30 transition-colors"
-          >
-            40+ LIVE SUBDOMAINS
-          </a>
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href="https://t.me/Divarassist"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 font-semibold bg-sky-600/10 hover:bg-sky-600/20 dark:bg-sky-500/15 dark:hover:bg-sky-500/25 text-sky-800 dark:text-sky-300 px-2.5 py-0.5 rounded-full border border-sky-500/30 transition-colors"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>{isRtl ? 'سفارش سریع: @Divarassist' : 'Telegram: @Divarassist'}</span>
+            </a>
+            <a
+              href="#ecosystem"
+              className="hidden sm:inline-block font-mono text-[11px] bg-cyan-600/10 hover:bg-cyan-600/20 dark:bg-cyan-500/15 dark:hover:bg-cyan-500/25 text-cyan-800 dark:text-cyan-300 px-2.5 py-0.5 rounded border border-cyan-500/30 transition-colors"
+            >
+              40+ LIVE
+            </a>
+          </div>
         </div>
       </div>
 
       {/* Main Header */}
-      <header className="sticky top-0 z-40 bg-[#080B11]/85 backdrop-blur-md border-b border-white/5 px-4 py-3">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
+      <header className="sticky top-0 z-40 bg-white/85 dark:bg-[#080B11]/85 backdrop-blur-md border-b border-slate-200/80 dark:border-white/5 px-4 py-3 transition-colors duration-300">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">
           
           {/* Identity & Avatar */}
           <div className="flex items-center gap-3">
             <div className="relative">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 p-0.5 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-                <div className="w-full h-full bg-[#080B11] rounded-[10px] flex items-center justify-center font-bold text-white text-base">
+                <div className="w-full h-full bg-white dark:bg-[#080B11] rounded-[10px] flex items-center justify-center font-bold text-slate-900 dark:text-white text-base transition-colors">
                   AA
                 </div>
               </div>
-              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-[#080B11]" />
+              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white dark:border-[#080B11]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-bold text-white text-base tracking-tight">
+                <h1 className="font-bold text-slate-900 dark:text-white text-base tracking-tight">
                   {isRtl ? 'استودیو startStar' : 'startStar Studio'}
                 </h1>
-                <span className="text-xs text-slate-400 font-mono">@aliaslany</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono hidden sm:inline">@aliaslany</span>
               </div>
-              <p className="text-xs text-indigo-300 hidden sm:block">
-                {isRtl ? 'توسعه ربات، وب‌سایت، پلتفرم و نرم‌افزار اختصاصی' : 'Bots, Websites, Platforms & Cloud Software'}
+              <p className="text-xs text-indigo-600 dark:text-indigo-300 hidden sm:block">
+                {isRtl ? 'ساخت ربات، وب‌سایت، پلتفرم و نرم‌افزار اختصاصی' : 'Bots, Websites, Platforms & Custom Software'}
               </p>
             </div>
           </div>
 
           {/* Navigation Links */}
-          <nav className="hidden md:flex items-center gap-5 text-sm text-slate-300">
-            <a href="#services" className="hover:text-indigo-400 transition-colors">
+          <nav className="hidden md:flex items-center gap-5 text-sm text-slate-600 dark:text-slate-300">
+            <a href="#services" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
               {isRtl ? 'خدمات و سفارش' : 'Services'}
             </a>
-            <a href="#showcase" className="hover:text-indigo-400 transition-colors">
-              {isRtl ? '۶ پروژه پرچمدار' : 'Flagship 6'}
+            <a href="#showcase" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+              {isRtl ? 'پروژه‌های برگزیده' : 'Featured Work'}
             </a>
-            <a href="#ecosystem" className="hover:text-cyan-300 text-cyan-400 font-medium transition-colors">
-              {isRtl ? 'همه زیردامنه‌ها (۴۰)' : 'All Subdomains (40)'}
+            <a href="#ecosystem" className="hover:text-cyan-700 dark:hover:text-cyan-300 text-cyan-700 dark:text-cyan-400 font-medium transition-colors">
+              {isRtl ? 'همه نمونه‌کارها (۴۰)' : 'All Projects (40)'}
             </a>
-            <a href="#sandbox" className="hover:text-indigo-400 transition-colors">
-              {isRtl ? 'لابراتوار زنده' : 'Sandbox'}
+            <a href="#sandbox" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+              {isRtl ? 'دموی آنلاین' : 'Live Demo'}
             </a>
-            <a href="#contact" className="hover:text-indigo-400 transition-colors">
-              {isRtl ? 'ثبت سفارش' : 'Order'}
+            <a href="#contact" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+              {isRtl ? 'تماس و سفارش' : 'Contact'}
             </a>
           </nav>
 
           {/* Action buttons */}
           <div className="flex items-center gap-2">
+            {/* Light / Dark Mode Toggle */}
             <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isRtl ? (theme === 'dark' ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک') : (theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode')}
+              className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 transition-all flex items-center gap-1.5 cursor-pointer"
+              title={isRtl ? (theme === 'dark' ? 'حالت روشن' : 'حالت تاریک') : (theme === 'dark' ? 'Light Mode' : 'Dark Mode')}
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="hidden lg:inline">{isRtl ? 'روشن' : 'Light'}</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3.5 h-3.5 text-indigo-600" />
+                  <span className="hidden lg:inline">{isRtl ? 'تیره' : 'Dark'}</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setLang(l => l === 'fa' ? 'en' : 'fa')}
-              className="px-2.5 py-1.5 rounded-lg border border-white/10 text-xs font-medium text-slate-200 hover:bg-white/5 transition-all flex items-center gap-1.5"
+              className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 transition-all flex items-center gap-1.5 cursor-pointer"
               title="تغییر زبان / Switch Language"
             >
-              <Globe className="w-3.5 h-3.5 text-indigo-400" />
+              <Globe className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
               <span>{lang === 'fa' ? 'English' : 'فارسی'}</span>
             </button>
 
@@ -428,7 +499,7 @@ export default function App() {
               href="https://www.linkedin.com/in/aliaslanik/"
               target="_blank"
               rel="noreferrer"
-              className="hidden sm:flex items-center gap-1.5 bg-[#0A66C2]/15 hover:bg-[#0A66C2]/25 border border-[#0A66C2]/30 text-[#70b5f9] px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
+              className="hidden lg:flex items-center gap-1.5 bg-[#0A66C2]/10 dark:bg-[#0A66C2]/15 hover:bg-[#0A66C2]/20 dark:hover:bg-[#0A66C2]/25 border border-[#0A66C2]/30 text-[#0A66C2] dark:text-[#70b5f9] px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
               title="LinkedIn: aliaslanik"
             >
               <LinkedinIcon className="w-3.5 h-3.5" />
@@ -448,65 +519,65 @@ export default function App() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative z-10 pt-16 pb-20 px-4 border-b border-white/5">
+      <section className="relative z-10 pt-16 pb-20 px-4 border-b border-slate-200/80 dark:border-white/5">
         <div className="max-w-5xl mx-auto text-center space-y-6">
           
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-panel border border-indigo-500/30 text-indigo-300 text-xs font-medium">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400 animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-medium">
+            <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 animate-pulse" />
             <span>
               {isRtl 
-                ? 'مهندسی تجاری-فنی startStar: از ایده و نمونه زنده تا تحویل محصول نهایی'
-                : 'startStar Commercial-Technical Studio: From Architecture & Live Prototype to Production'}
+                ? 'از ایده ساده تا راه‌اندازی کامل — همراه شما در ساخت ابزارهای دیجیتال پول‌ساز'
+                : 'From First Idea to Launch — Building Practical Digital Products for Your Business'}
             </span>
           </div>
 
           {/* Main Title */}
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-[1.2]">
+          <h2 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.2]">
             {isRtl ? (
               <>
-                طراحی و ساخت <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-indigo-300">ربات، وب‌سایت، پلتفرم</span> و نرم‌افزار اختصاصی
+                طراحی و ساخت <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-cyan-600 to-indigo-600 dark:from-indigo-400 dark:via-cyan-300 dark:to-indigo-300">ربات، وب‌سایت، پلتفرم</span> و نرم‌افزار اختصاصی
               </>
             ) : (
               <>
-                Custom <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-indigo-300">Bots, Websites, Platforms</span> & Scalable Software
+                Custom <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-cyan-600 to-indigo-600 dark:from-indigo-400 dark:via-cyan-300 dark:to-indigo-300">Bots, Websites, Platforms</span> & Business Software
               </>
             )}
           </h2>
 
-          {/* Subtitle */}
-          <p className="max-w-3xl mx-auto text-slate-400 text-base sm:text-lg leading-relaxed">
+          {/* Subtitle (Plain Business Language) */}
+          <p className="max-w-3xl mx-auto text-slate-600 dark:text-slate-400 text-base sm:text-lg leading-relaxed">
             {isRtl ? (
-              'ساخت ربات‌های هوشمند تلگرام و پیام‌رسان‌های داخلی، وب‌سایت‌ها و فروشگاه‌های مدرن، سامانه‌های محاسباتی و هوش مصنوعی با معماری کم‌هزینه سرورلس — تمام ۴۰ نمونه کار ما همین حالا به‌صورت زنده روی زیردامنه‌های startstar.ir قابل بررسی است.'
+              'ایده خود را به ربات هوشمند تلگرام و پیام‌رسان‌ها، وب‌سایت و فروشگاه آنلاین، سیستم خودکارسازی آگهی و کسب‌وکار یا نرم‌افزار اختصاصی تبدیل کنید — با کاربری آسان، بدون دردسر فنی و با هزینه نگهداری بسیار کم. تمام ۴۰ نمونه کار ما همین حالا به‌صورت زنده روی دامنه startstar.ir قابل تست است.'
             ) : (
-              'We engineer resilient Telegram & messaging bots, modern web storefronts, custom SaaS platforms, and serverless Cloudflare/AI systems — with 40 live projects you can inspect right now across *.startstar.ir.'
+              'Turn your business idea into a smart Telegram or messaging bot, modern online storefront, automated listing assistant, or custom web platform — easy to manage, fast, and affordable to operate. Over 40 live demos are ready to test right now on *.startstar.ir.'
             )}
           </p>
 
           {/* Quick Metrics Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto pt-6">
             <div className="glass-panel p-4 rounded-2xl text-center">
-              <div className="text-2xl sm:text-3xl font-extrabold text-cyan-400">۴۰+</div>
-              <div className="text-xs text-slate-400 mt-1 font-medium">
-                {isRtl ? 'پروژه و زیردامنه زنده' : 'Live Subdomains & Projects'}
+              <div className="text-2xl sm:text-3xl font-extrabold text-cyan-600 dark:text-cyan-400">۴۰+</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-medium">
+                {isRtl ? 'نمونه کار زنده و قابل تست' : 'Live Testable Demos'}
               </div>
             </div>
             <div className="glass-panel p-4 rounded-2xl text-center">
-              <div className="text-2xl sm:text-3xl font-extrabold text-indigo-400">۶</div>
-              <div className="text-xs text-slate-400 mt-1 font-medium">
-                {isRtl ? 'سامانه پرچمدار تجاری-فنی' : 'Flagship Architectures'}
+              <div className="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">۶</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-medium">
+                {isRtl ? 'محصول برگزیده آماده الگو' : 'Flagship Case Studies'}
               </div>
             </div>
             <div className="glass-panel p-4 rounded-2xl text-center">
-              <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400">۴۳,۵۰۰+</div>
-              <div className="text-xs text-slate-400 mt-1 font-medium">
-                {isRtl ? 'رکورد داده باز منتشرشده' : 'Curated Open Records'}
+              <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">۴۳,۵۰۰+</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-medium">
+                {isRtl ? 'رکورد و داده پردازش‌شده' : 'Curated Public Records'}
               </div>
             </div>
             <div className="glass-panel p-4 rounded-2xl text-center">
-              <div className="text-2xl sm:text-3xl font-extrabold text-purple-400">۹۰٪-</div>
-              <div className="text-xs text-slate-400 mt-1 font-medium">
-                {isRtl ? 'صرفه‌جویی در هزینه سرور' : 'Infra Cost Reduction'}
+              <div className="text-2xl sm:text-3xl font-extrabold text-purple-600 dark:text-purple-400">۹۰٪-</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-medium">
+                {isRtl ? 'صرفه‌جویی در هزینه سرور' : 'Infra Cost Savings'}
               </div>
             </div>
           </div>
@@ -522,17 +593,39 @@ export default function App() {
             </a>
             <a
               href="#ecosystem"
-              className="glass-panel hover:bg-white/5 border border-cyan-500/30 px-6 py-3 rounded-xl font-medium text-sm text-cyan-200 transition-all flex items-center gap-2"
+              className="glass-panel hover:bg-slate-100 dark:hover:bg-white/5 border border-cyan-500/40 dark:border-cyan-500/30 px-6 py-3 rounded-xl font-medium text-sm text-cyan-800 dark:text-cyan-200 transition-all flex items-center gap-2"
             >
-              <Globe className="w-4 h-4 text-cyan-400" />
-              <span>{isRtl ? 'مشاهده ۴۰ زیردامنه زنده' : 'Browse 40 Live Subdomains'}</span>
+              <Globe className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+              <span>{isRtl ? 'مشاهده ۴۰ نمونه کار زنده' : 'Browse 40 Live Demos'}</span>
             </a>
             <a
               href="#sandbox"
-              className="glass-panel hover:bg-white/5 border border-white/10 px-5 py-3 rounded-xl font-medium text-sm text-slate-200 transition-all flex items-center gap-2"
+              className="glass-panel hover:bg-slate-100 dark:hover:bg-white/5 border border-slate-200 dark:border-white/10 px-5 py-3 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 transition-all flex items-center gap-2"
             >
-              <Terminal className="w-4 h-4 text-indigo-400" />
-              <span>{isRtl ? 'تست تعاملی' : 'Interactive Lab'}</span>
+              <Terminal className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <span>{isRtl ? 'تست آنلاین ابزارها' : 'Interactive Demo'}</span>
+            </a>
+          </div>
+
+          {/* Quick Telegram Links Pill Row */}
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs">
+            <a
+              href="https://t.me/Divarassist"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-700 dark:text-sky-300 font-medium transition-colors"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>{isRtl ? 'پشتیبانی و سفارش مستقیم: @Divarassist' : 'Direct Order: @Divarassist'}</span>
+            </a>
+            <a
+              href="https://t.me/divaradsassist"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-medium transition-colors"
+            >
+              <Megaphone className="w-3.5 h-3.5" />
+              <span>{isRtl ? 'کانال نمونه‌کارهای «خدماتِ ما»: @divaradsassist' : 'Portfolio Channel: @divaradsassist'}</span>
             </a>
           </div>
 
@@ -547,16 +640,16 @@ export default function App() {
       />
 
       {/* Core Key Ventures (trada & azdast.ir) - strictly without links or extra details */}
-      <section id="ventures" className="py-16 px-4 max-w-6xl mx-auto space-y-8 border-b border-white/5">
+      <section id="ventures" className="py-16 px-4 max-w-6xl mx-auto space-y-8 border-b border-slate-200/80 dark:border-white/5">
         <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-1.5 text-cyan-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 text-cyan-700 dark:text-cyan-400 text-xs font-semibold uppercase tracking-wider">
             <Sparkles className="w-4 h-4" />
             <span>{isRtl ? 'پروژه‌های اصلی و راهبردی' : 'Core Strategic Ventures'}</span>
           </div>
-          <h3 className="text-2xl sm:text-4xl font-bold text-white">
+          <h3 className="text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white">
             {isRtl ? 'مهم‌ترین پروژه‌های من' : 'Main Key Projects'}
           </h3>
-          <p className="text-slate-400 max-w-2xl mx-auto text-sm">
+          <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-sm">
             {isRtl 
               ? 'معرفی اجمالی مهم‌ترین پلتفرم‌ها و سامانه‌های کلیدی توسعه‌یافته توسط علی اصلانی'
               : 'A concise overview of the primary strategic platforms engineered by Ali Aslani'}
@@ -565,19 +658,19 @@ export default function App() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* trada */}
-          <div className="glass-panel rounded-3xl p-7 border border-cyan-500/20 bg-gradient-to-br from-slate-900/90 to-cyan-950/20 space-y-4 relative overflow-hidden">
+          <div className="glass-panel rounded-3xl p-7 border border-cyan-500/30 dark:border-cyan-500/20 bg-gradient-to-br from-white via-cyan-50/40 to-cyan-100/30 dark:from-slate-900/90 dark:via-slate-900/90 dark:to-cyan-950/20 space-y-4 relative overflow-hidden">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono uppercase px-2.5 py-1 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              <span className="text-[11px] font-mono uppercase px-2.5 py-1 rounded-md bg-cyan-500/10 dark:bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30">
                 {isRtl ? 'سیستم معاملاتی و الگوریتمی' : 'Algorithmic Trading Platform'}
               </span>
-              <span className="text-xs text-slate-400 font-mono font-bold">
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-mono font-bold">
                 VENTURE
               </span>
             </div>
-            <h4 className="text-2xl font-black text-white tracking-tight">
+            <h4 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
               trada
             </h4>
-            <p className="text-slate-300 text-sm leading-relaxed">
+            <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
               {isRtl 
                 ? 'سامانه و زیرساخت معاملات الگوریتمی و اجرای خودکار استراتژی‌های مالی بر مبنای تحلیل بلادرنگ داده‌های بازار و مدیریت ریسک موقعیت‌ها.'
                 : 'High-performance algorithmic trading infrastructure designed for automated strategy execution, real-time market data analysis, and risk management.'}
@@ -585,19 +678,19 @@ export default function App() {
           </div>
 
           {/* azdast.ir */}
-          <div className="glass-panel rounded-3xl p-7 border border-indigo-500/20 bg-gradient-to-br from-slate-900/90 to-indigo-950/20 space-y-4 relative overflow-hidden">
+          <div className="glass-panel rounded-3xl p-7 border border-indigo-500/30 dark:border-indigo-500/20 bg-gradient-to-br from-white via-indigo-50/40 to-indigo-100/30 dark:from-slate-900/90 dark:via-slate-900/90 dark:to-indigo-950/20 space-y-4 relative overflow-hidden">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono uppercase px-2.5 py-1 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+              <span className="text-[11px] font-mono uppercase px-2.5 py-1 rounded-md bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 border border-indigo-500/30">
                 {isRtl ? 'پلتفرم و بازارگاه آنلاین' : 'Digital Marketplace'}
               </span>
-              <span className="text-xs text-slate-400 font-mono font-bold">
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-mono font-bold">
                 VENTURE
               </span>
             </div>
-            <h4 className="text-2xl font-black text-white tracking-tight font-mono">
+            <h4 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight font-mono">
               azdast.ir
             </h4>
-            <p className="text-slate-300 text-sm leading-relaxed">
+            <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
               {isRtl 
                 ? 'پلتفرم جامع و بازارگاه دادوستد و معاملات آنلاین، متمرکز بر ارتباط مستقیم، تسهیل فرآیند معامله و ارائه بستر امن تبادلات دیجیتال.'
                 : 'Comprehensive digital marketplace facilitating streamlined peer-to-peer commerce, transaction settlement, and direct buyer-seller connectivity.'}
@@ -610,147 +703,168 @@ export default function App() {
       <section id="showcase" className="py-20 px-4 max-w-6xl mx-auto space-y-12">
         
         <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-1.5 text-indigo-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 text-xs font-semibold uppercase tracking-wider">
             <Flame className="w-4 h-4" />
-            <span>{isRtl ? 'منتخب ویژه برای ذینفعان' : 'Executive Portfolio Selection'}</span>
+            <span>{isRtl ? 'نمونه‌کارهای برگزیده و امتحان‌شده' : 'Featured Proven Solutions'}</span>
           </div>
-          <h3 className="text-2xl sm:text-4xl font-bold text-white">
-            {isRtl ? '۶ پروژه برتر و موفق‌ترین دستاوردهای فنی' : 'The 6 Best & Most Successful Repositories'}
+          <h3 className="text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white">
+            {isRtl ? '۶ محصول برتر و آماده الگو برای پروژه شما' : '6 Flagship Solutions Ready to Adapt'}
           </h3>
-          <p className="text-slate-400 max-w-2xl mx-auto text-sm sm:text-base">
+          <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-sm sm:text-base">
             {isRtl ? (
-              'این پروژه‌ها بازتاب‌دهنده مهارت‌های عملی من در طراحی سیستم، حل چالش‌های زیرساختی بازار ایران، و پیاده‌سازی معماری‌های مقرون‌به‌صرفه و پایدار است.'
+              'هر کدام از این ۶ سیستم، یک نیاز واقعی کسب‌وکارها را به شکل ساده و کم‌هزینه حل کرده است. اگر به جزئیات فنی علاقه‌مندید، «اسنیپت فنی» هر کارت را باز کنید.'
             ) : (
-              'Carefully curated to demonstrate technical depth across distributed messaging, serverless automation, CAD engineering SaaS, and open infrastructure.'
+              'Each of these 6 projects solves a real business workflow reliably and affordably. Open the collapsible "Technical Snippet" on any card if you want to inspect engineering details.'
             )}
           </p>
         </div>
 
         {/* Repos Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {repositories.map((repo) => (
-            <div
-              key={repo.id}
-              className="glass-panel glass-panel-hover rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 relative group border border-white/10"
-            >
-              {/* Header: Title & Badges */}
-              <div className="space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="text-[11px] font-mono uppercase px-2.5 py-1 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/20">
-                      {isRtl ? repo.categoryFa : repo.categoryEn}
-                    </span>
-                    <h4 className="text-xl font-bold text-white mt-2 group-hover:text-indigo-300 transition-colors">
-                      {isRtl ? repo.titleFa : repo.titleEn}
-                    </h4>
-                  </div>
-                  
-                  {/* GitHub Stars & Fork Badges */}
-                  <div className="flex items-center gap-2 bg-slate-900/80 px-2.5 py-1 rounded-lg border border-white/10 text-xs text-slate-300 font-mono shrink-0">
-                    <span className="flex items-center gap-1">
-                      ⭐ {repo.stars}
-                    </span>
-                    {repo.forks > 0 && (
-                      <span className="flex items-center gap-1 text-slate-400">
-                        ⑂ {repo.forks}
+          {repositories.map((repo) => {
+            const isSnippetOpen = !!openFlagshipSnippets[repo.id];
+            return (
+              <div
+                key={repo.id}
+                className="glass-panel glass-panel-hover rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 relative group border border-slate-200 dark:border-white/10"
+              >
+                {/* Header: Title & Plain Summary */}
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <span className="text-[11px] font-mono uppercase px-2.5 py-1 rounded-md bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
+                        {isRtl ? repo.categoryFa : repo.categoryEn}
                       </span>
+                      <h4 className="text-xl font-bold text-slate-900 dark:text-white mt-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">
+                        {isRtl ? repo.titleFa : repo.titleEn}
+                      </h4>
+                    </div>
+                    
+                    {/* GitHub Stars & Fork Badges */}
+                    <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/10 text-xs text-slate-700 dark:text-slate-300 font-mono shrink-0">
+                      <span className="flex items-center gap-1">
+                        ⭐ {repo.stars}
+                      </span>
+                      {repo.forks > 0 && (
+                        <span className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
+                          ⑂ {repo.forks}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Plain-language Summary */}
+                  <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed font-medium">
+                    {isRtl ? repo.taglineFa : repo.taglineEn}
+                  </p>
+
+                  {/* Business Value Box */}
+                  <div className="bg-emerald-50/70 dark:bg-slate-900/70 border border-emerald-200/80 dark:border-white/5 rounded-2xl p-4 space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-cyan-300">
+                      <FileCheck2 className="w-3.5 h-3.5" />
+                      <span>{isRtl ? 'فایده مستقیم برای کسب‌وکار شما:' : 'Direct Business Benefit:'}</span>
+                    </div>
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                      {isRtl ? repo.businessValueFa : repo.businessValueEn}
+                    </p>
+                  </div>
+
+                  {/* Collapsible Technical Snippet */}
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => toggleFlagshipSnippet(repo.id)}
+                      aria-expanded={isSnippetOpen}
+                      className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900/80 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Code2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                        <span>{isRtl ? 'اسنیپت فنی (معماری و فناوری‌ها)' : 'Technical Snippet (Architecture & Stack)'}</span>
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-slate-500 transition-transform duration-200 ${isSnippetOpen ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+
+                    {isSnippetOpen && (
+                      <div className="mt-2.5 rounded-2xl bg-slate-900 text-slate-200 p-4 border border-slate-800 space-y-3 text-xs">
+                        <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+                          <span className="font-mono text-[11px] text-cyan-300">{repo.name} · {repo.language}</span>
+                          <span className="text-[11px] text-slate-400">{isRtl ? repo.statsLabelFa : repo.statsLabelEn}</span>
+                        </div>
+                        <p className="text-slate-300 leading-relaxed">
+                          {isRtl ? repo.technicalHighlightsFa : repo.technicalHighlightsEn}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {repo.primaryTech.map((t) => (
+                            <span
+                              key={t}
+                              className="text-[11px] font-mono bg-slate-800 text-indigo-300 px-2.5 py-0.5 rounded-full border border-white/10"
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
                     )}
                   </div>
                 </div>
 
-                {/* Tagline */}
-                <p className="text-slate-300 text-sm leading-relaxed font-medium">
-                  {isRtl ? repo.taglineFa : repo.taglineEn}
-                </p>
-
-                {/* Stakeholder Value Box */}
-                <div className="bg-slate-900/70 border border-white/5 rounded-2xl p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-cyan-300">
-                    <FileCheck2 className="w-3.5 h-3.5" />
-                    <span>{isRtl ? 'ارزش واقعی برای کسب‌وکار و ذینفعان:' : 'Stakeholder & Business Value:'}</span>
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    {isRtl ? repo.businessValueFa : repo.businessValueEn}
-                  </p>
-                </div>
-
-                {/* Technical Highlights */}
-                <div className="space-y-1.5">
-                  <div className="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
-                    <Cpu className="w-3.5 h-3.5 text-indigo-400" />
-                    <span>{isRtl ? 'نوآوری و ساختار معماری:' : 'Engineering Architecture:'}</span>
-                  </div>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    {isRtl ? repo.technicalHighlightsFa : repo.technicalHighlightsEn}
-                  </p>
-                </div>
-
-                {/* Tech Pills */}
-                <div className="flex flex-wrap gap-1.5 pt-2">
-                  {repo.primaryTech.map((t) => (
-                    <span
-                      key={t}
-                      className="text-[11px] bg-slate-800/60 text-slate-300 px-2.5 py-0.5 rounded-full border border-white/5"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Footer: CTAs */}
-              <div className="pt-6 mt-6 border-t border-white/5 flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <a
-                    href={repo.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-1.5 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 rounded-xl transition-all shadow-sm"
-                  >
-                    <Globe className="w-3.5 h-3.5" />
-                    <span>{isRtl ? 'سایت زنده' : 'Open Live'}</span>
-                    <ExternalLink className="w-3 h-3 opacity-80" />
-                  </a>
-
-                  {repo.secondaryUrl && (
+                {/* Footer: CTAs */}
+                <div className="pt-6 mt-6 border-t border-slate-200/80 dark:border-white/5 flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
                     <a
-                      href={repo.secondaryUrl.url}
+                      href={repo.liveUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center gap-1 text-xs font-medium text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 px-3 py-2 rounded-xl transition-all"
+                      className="flex items-center gap-1.5 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 rounded-xl transition-all shadow-sm"
                     >
-                      <span>{isRtl ? repo.secondaryUrl.labelFa : repo.secondaryUrl.labelEn}</span>
-                      <ExternalLink className="w-3 h-3" />
+                      <Globe className="w-3.5 h-3.5" />
+                      <span>{isRtl ? 'مشاهده آنلاین' : 'Open Live'}</span>
+                      <ExternalLink className="w-3 h-3 opacity-80" />
                     </a>
-                  )}
 
-                  <a
-                    href={repo.githubUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-1.5 text-xs font-medium text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl transition-all border border-white/10"
-                  >
-                    <GithubIcon className="w-4 h-4" />
-                    <span>{isRtl ? 'کد' : 'Code'}</span>
-                  </a>
+                    {repo.secondaryUrl && (
+                      <a
+                        href={repo.secondaryUrl.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex items-center gap-1 text-xs font-medium text-amber-800 dark:text-amber-300 bg-amber-500/10 dark:bg-amber-500/15 hover:bg-amber-500/20 dark:hover:bg-amber-500/25 border border-amber-500/30 px-3 py-2 rounded-xl transition-all"
+                      >
+                        <span>{isRtl ? repo.secondaryUrl.labelFa : repo.secondaryUrl.labelEn}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+
+                    <a
+                      href={repo.githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 px-3 py-2 rounded-xl transition-all border border-slate-200 dark:border-white/10"
+                    >
+                      <GithubIcon className="w-4 h-4" />
+                      <span>{isRtl ? 'سورس کد' : 'Code'}</span>
+                    </a>
+                  </div>
+
+                  {repo.demoTab && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(repo.demoTab as any);
+                        document.getElementById('sandbox')?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                      className="flex items-center gap-1.5 text-xs font-medium text-cyan-700 dark:text-cyan-400 hover:text-cyan-600 dark:hover:text-cyan-300 hover:underline cursor-pointer"
+                    >
+                      <span>{isRtl ? 'تست در دموی زنده' : 'Try Live Demo'}</span>
+                      <ArrowRight className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
+                    </button>
+                  )}
                 </div>
 
-                {repo.demoTab && (
-                  <button
-                    onClick={() => {
-                      setActiveTab(repo.demoTab as any);
-                      document.getElementById('sandbox')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className="flex items-center gap-1.5 text-xs font-medium text-cyan-400 hover:text-cyan-300 hover:underline"
-                  >
-                    <span>{isRtl ? 'تست در لابراتوار' : 'Run in Sandbox'}</span>
-                    <ArrowRight className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
-                  </button>
-                )}
               </div>
-
-            </div>
-          ))}
+            );
+          })}
         </div>
 
       </section>
@@ -765,161 +879,168 @@ export default function App() {
       />
 
       {/* Interactive Sandbox Lab (100% Client-Side on GitHub Pages) */}
-      <section id="sandbox" className="py-20 px-4 bg-gradient-to-b from-transparent via-[#0d121f] to-transparent border-y border-white/5">
+      <section id="sandbox" className="py-20 px-4 bg-gradient-to-b from-transparent via-slate-100/80 dark:via-[#0d121f] to-transparent border-y border-slate-200/80 dark:border-white/5">
         <div className="max-w-5xl mx-auto space-y-8">
           
           <div className="text-center space-y-3">
-            <div className="inline-flex items-center gap-1.5 text-cyan-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 text-cyan-700 dark:text-cyan-400 text-xs font-semibold uppercase tracking-wider">
               <Terminal className="w-4 h-4" />
-              <span>{isRtl ? 'لابراتوار تعاملی زنده' : 'Interactive Sandbox Lab'}</span>
+              <span>{isRtl ? 'دموی تعاملی زنده' : 'Interactive Live Sandbox'}</span>
             </div>
-            <h3 className="text-2xl sm:text-4xl font-bold text-white">
-              {isRtl ? 'تست و بررسی عملکرد زنده سیستم‌ها' : 'Experience the Systems Live in Your Browser'}
+            <h3 className="text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white">
+              {isRtl ? 'عملکرد سیستم‌ها را همین الان تست کنید' : 'Experience the Systems Live in Your Browser'}
             </h3>
-            <p className="text-slate-400 max-w-xl mx-auto text-sm">
+            <p className="text-slate-600 dark:text-slate-400 max-w-xl mx-auto text-sm">
               {isRtl ? (
-                'تمامی شبیه‌سازها به صورت ۱۰۰٪ کلاینت‌ساید روی GitHub Pages اجرا می‌شوند و نیازی به سرور خارجی ندارند.'
+                'این شبیه‌سازها بدون نیاز به نصب یا ثبت‌نام، همین‌جا در مرورگر شما اجرا می‌شوند تا سادگی و سرعت کار ابزارها را ببینید.'
               ) : (
-                'Run interactive simulations of the architectures directly on GitHub Pages with zero external backend dependencies.'
+                'Run simplified interactive demos right in your browser with zero setup or registration needed.'
               )}
             </p>
           </div>
 
           {/* Tab Selector */}
-          <div className="flex flex-wrap items-center justify-center gap-2 p-1.5 rounded-2xl glass-panel max-w-3xl mx-auto border border-white/10">
+          <div className="flex flex-wrap items-center justify-center gap-2 p-1.5 rounded-2xl glass-panel max-w-4xl mx-auto border border-slate-200 dark:border-white/10">
             <button
+              type="button"
               onClick={() => setActiveTab('multi_sender')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 cursor-pointer ${
                 activeTab === 'multi_sender'
                   ? 'bg-indigo-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5'
               }`}
             >
               <Network className="w-4 h-4" />
-              <span>{isRtl ? 'شبیه‌ساز مولتی‌سندر' : 'Multi-Sender Sim'}</span>
+              <span>{isRtl ? 'ارسال همزمان پیام' : 'Multi-Sender'}</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('quotes')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 cursor-pointer ${
                 activeTab === 'quotes'
                   ? 'bg-indigo-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5'
               }`}
             >
               <BookOpen className="w-4 h-4" />
-              <span>{isRtl ? 'پایگاه داده اشعار' : 'Persian Quotes API'}</span>
+              <span>{isRtl ? 'گنجینه اشعار فارسی' : 'Persian Quotes'}</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('3dprice')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 cursor-pointer ${
                 activeTab === '3dprice'
                   ? 'bg-indigo-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5'
               }`}
             >
               <Box className="w-4 h-4" />
-              <span>{isRtl ? 'محاسبه‌گر پرینت ۳بعدی' : '3D Slicing Calculator'}</span>
+              <span>{isRtl ? 'محاسبه قیمت چاپ ۳بعدی' : '3D Quote Calculator'}</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('locatime')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 cursor-pointer ${
                 activeTab === 'locatime'
                   ? 'bg-indigo-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5'
               }`}
             >
               <Sun className="w-4 h-4" />
-              <span>{isRtl ? 'رادار زمان Locatime' : 'Locatime Radar'}</span>
+              <span>{isRtl ? 'ساعت و رادار خورشید' : 'Locatime Radar'}</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('exambuddy')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 cursor-pointer ${
                 activeTab === 'exambuddy'
                   ? 'bg-indigo-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5'
               }`}
             >
               <Sparkles className="w-4 h-4" />
-              <span>{isRtl ? 'دستیار آموزشی startStar' : 'startStar Tutor AI'}</span>
+              <span>{isRtl ? 'دستیار هوشمند آموزشی' : 'Smart Tutor AI'}</span>
             </button>
           </div>
 
           {/* Active Tab Panel */}
-          <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-white/10 min-h-[420px]">
+          <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-white/10 min-h-[420px]">
             
             {/* 1. Multi_sender Simulation */}
             {activeTab === 'multi_sender' && (
               <div className="space-y-6">
-                <div className="border-b border-white/10 pb-4">
-                  <h4 className="text-lg font-bold text-white flex items-center gap-2">
-                    <Radio className="w-5 h-5 text-indigo-400" />
-                    <span>{isRtl ? 'شبیه‌ساز پخش همزمان پیام (Multi_sender Architecture)' : 'Multi-Platform Broadcast Simulator'}</span>
+                <div className="border-b border-slate-200 dark:border-white/10 pb-4">
+                  <h4 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Radio className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                    <span>{isRtl ? 'شبیه‌ساز انتشار همزمان آگهی و پیام (Multi_sender)' : 'Multi-Platform Broadcast Simulator'}</span>
                   </h4>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                     {isRtl 
-                      ? 'چگونگی ارسال همزمان به تلگرام، بله، روبیکا و ایتا را با ردیابی مستقل و ایزولاسیون خطا تست کنید.'
-                      : 'Test concurrent broadcast fanout across Telegram, Bale, Rubika, and Eitaa with failure-isolation telemetry.'}
+                      ? 'ببینید یک پیام چطور به‌صورت خودکار و هم‌زمان به تلگرام، بله، روبیکا و ایتا فرستاده می‌شود — بدون اینکه اختلال در یکی، بقیه را متوقف کند.'
+                      : 'Test sending one message simultaneously to Telegram, Bale, Rubika, and Eitaa without one slow channel blocking the others.'}
                   </p>
                 </div>
 
                 <div className="space-y-3">
-                  <label className="block text-xs font-semibold text-slate-300">
-                    {isRtl ? 'متن پست ارسالی:' : 'Broadcast Message Payload:'}
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    {isRtl ? 'متن پیام یا آگهی نمونه:' : 'Sample Message:'}
                   </label>
                   <textarea
                     value={broadcastText}
                     onChange={(e) => setBroadcastText(e.target.value)}
                     rows={2}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl p-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-white/10 rounded-xl p-3 text-sm text-slate-900 dark:text-slate-200 focus:outline-none focus:border-indigo-500"
                   />
                 </div>
 
                 {/* Platform Toggles */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[
-                    { id: 'telegram', label: 'Telegram Bot API' },
-                    { id: 'bale', label: 'Bale Messenger' },
-                    { id: 'rubika', label: 'Rubika API Driver' },
-                    { id: 'eitaa', label: 'Eitaa Bot API' }
+                    { id: 'telegram', label: isRtl ? 'تلگرام (Telegram)' : 'Telegram Bot' },
+                    { id: 'bale', label: isRtl ? 'پیام‌رسان بله' : 'Bale Messenger' },
+                    { id: 'rubika', label: isRtl ? 'روبیکا (Rubika)' : 'Rubika Messenger' },
+                    { id: 'eitaa', label: isRtl ? 'ایتا (Eitaa)' : 'Eitaa Messenger' }
                   ].map(p => (
                     <button
+                      type="button"
                       key={p.id}
                       onClick={() => setChannels(c => ({ ...c, [p.id]: !c[p.id as keyof typeof c] }))}
-                      className={`p-3 rounded-xl border text-xs font-medium flex items-center justify-between transition-all ${
+                      className={`p-3 rounded-xl border text-xs font-medium flex items-center justify-between transition-all cursor-pointer ${
                         channels[p.id as keyof typeof channels]
-                          ? 'bg-indigo-600/20 border-indigo-500 text-indigo-200'
-                          : 'bg-slate-900 border-white/5 text-slate-500'
+                          ? 'bg-indigo-50 dark:bg-indigo-600/20 border-indigo-500 text-indigo-800 dark:text-indigo-200'
+                          : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-white/5 text-slate-500'
                       }`}
                     >
                       <span>{p.label}</span>
-                      <span className={`w-2 h-2 rounded-full ${channels[p.id as keyof typeof channels] ? 'bg-emerald-400' : 'bg-slate-600'}`} />
+                      <span className={`w-2 h-2 rounded-full ${channels[p.id as keyof typeof channels] ? 'bg-emerald-500' : 'bg-slate-400 dark:bg-slate-600'}`} />
                     </button>
                   ))}
                 </div>
 
                 <button
+                  type="button"
                   onClick={handleSimulateBroadcast}
                   disabled={isBroadcasting}
-                  className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-medium py-3 rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 text-sm"
+                  className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-medium py-3 rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 text-sm cursor-pointer"
                 >
                   {isBroadcasting ? (
                     <RefreshCw className="w-4 h-4 animate-spin" />
                   ) : (
                     <Send className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
                   )}
-                  <span>{isRtl ? 'شبیه‌سازی ارسال همزمان (Fanout Dispatch)' : 'Dispatch Broadcast Fanout'}</span>
+                  <span>{isRtl ? 'تست ارسال همزمان به شبکه‌های انتخاب‌شده' : 'Send Test Broadcast'}</span>
                 </button>
 
                 {/* Execution Telemetry Log */}
                 {broadcastLogs.length > 0 && (
-                  <div className="bg-slate-950/80 border border-white/5 rounded-2xl p-4 space-y-2 font-mono text-xs">
+                  <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2 font-mono text-xs text-slate-200">
                     <div className="text-slate-400 font-bold mb-2 flex items-center gap-2">
                       <Terminal className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>{isRtl ? 'لاگ اجرای درایورها:' : 'Driver Execution Stream:'}</span>
+                      <span>{isRtl ? 'گزارش وضعیت ارسال:' : 'Delivery Status Log:'}</span>
                     </div>
                     {broadcastLogs.map((log) => (
                       <div key={log.id} className="flex items-center justify-between py-1 border-b border-white/5 last:border-none">
@@ -939,46 +1060,48 @@ export default function App() {
             {/* 2. Quotes API & Nastaliq Typography */}
             {activeTab === 'quotes' && (
               <div className="space-y-6">
-                <div className="border-b border-white/10 pb-4 flex items-center justify-between">
+                <div className="border-b border-slate-200 dark:border-white/10 pb-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h4 className="text-lg font-bold text-white flex items-center gap-2">
-                      <BookOpen className="w-5 h-5 text-indigo-400" />
-                      <span>{isRtl ? 'داده‌های ادبیات فارسی (persian-quotes + nastaliq)' : 'Persian Quotes & Calligraphy Dataset'}</span>
+                    <h4 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                      <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                      <span>{isRtl ? 'گنجینه شعر و نقل‌قول فارسی' : 'Persian Poetry & Quotes Collection'}</span>
                     </h4>
-                    <p className="text-xs text-slate-400 mt-1">
-                      {isRtl ? 'نمونه زنده از پایگاه داده ۴۳,۵۶۴ بیتی با واکشی استاتیک و رندر تایپوگرافی اصیل' : 'Live sample from 43.5K couplet collection with static zero-backend indexing'}
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                      {isRtl ? 'دسترسی سریع و رایگان به بیش از ۴۳ هزار بیت شعر فارسی برای استفاده در وب‌سایت و ربات‌ها' : 'Instant access to 43,564 classic Persian couplets ready for bots, websites, and apps.'}
                     </p>
                   </div>
                   <button
+                    type="button"
                     onClick={() => setCurrentQuoteIndex((i) => (i + 1) % sampleQuotes.length)}
-                    className="bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/40 text-indigo-200 px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition-all"
+                    className="bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-600/30 dark:hover:bg-indigo-600/50 border border-indigo-200 dark:border-indigo-500/40 text-indigo-700 dark:text-indigo-200 px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
-                    <span>{isRtl ? 'بیت تصادفی دیگر' : 'Random Couplet'}</span>
+                    <span>{isRtl ? 'بیت تصادفی دیگر' : 'Another Quote'}</span>
                   </button>
                 </div>
 
                 {/* Calligraphy Card */}
-                <div className="bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-white/10 rounded-2xl p-8 text-center space-y-4 shadow-xl">
-                  <div className="text-xs uppercase font-mono text-indigo-400 tracking-wider">
+                <div className="bg-gradient-to-br from-indigo-50 via-white to-slate-50 dark:from-slate-900 dark:to-indigo-950/40 border border-slate-200 dark:border-white/10 rounded-2xl p-8 text-center space-y-4 shadow-lg">
+                  <div className="text-xs uppercase font-mono text-indigo-600 dark:text-indigo-400 tracking-wider">
                     {sampleQuotes[currentQuoteIndex].tag}
                   </div>
-                  <p className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white leading-relaxed tracking-wide font-sans py-2">
+                  <p className="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white leading-relaxed tracking-wide font-sans py-2">
                     « {sampleQuotes[currentQuoteIndex].beyt} »
                   </p>
-                  <div className="text-sm font-semibold text-slate-300">
+                  <div className="text-sm font-semibold text-slate-600 dark:text-slate-300">
                     — {isRtl ? sampleQuotes[currentQuoteIndex].poet : sampleQuotes[currentQuoteIndex].poetEn}
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-slate-400 bg-slate-900/60 p-3 rounded-xl border border-white/5 font-mono">
-                  <span>Dataset: 43,564 couplets | Format: Static JSON REST | Auth: None Required</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-white/5 font-mono">
+                  <span>43,564 couplets · Static JSON REST · No Auth Needed</span>
                   <button
+                    type="button"
                     onClick={() => handleCopy(sampleQuotes[currentQuoteIndex].beyt, 'quote')}
-                    className="hover:text-white flex items-center gap-1"
+                    className="hover:text-slate-900 dark:hover:text-white flex items-center gap-1 font-sans cursor-pointer"
                   >
-                    {copiedId === 'quote' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedId === 'quote' ? 'کپی شد' : 'کپی بیت'}</span>
+                    {copiedId === 'quote' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedId === 'quote' ? (isRtl ? 'کپی شد' : 'Copied') : (isRtl ? 'کپی بیت' : 'Copy')}</span>
                   </button>
                 </div>
               </div>
@@ -987,13 +1110,13 @@ export default function App() {
             {/* 3. 3DPRICE Quotation Engine */}
             {activeTab === '3dprice' && (
               <div className="space-y-6">
-                <div className="border-b border-white/10 pb-4">
-                  <h4 className="text-lg font-bold text-white flex items-center gap-2">
-                    <Box className="w-5 h-5 text-indigo-400" />
-                    <span>{isRtl ? 'محاسبه‌گر هزینه و زمان اسلایسینگ (3DPRICE Engine)' : '3D Slicing & Quote Calculator'}</span>
+                <div className="border-b border-slate-200 dark:border-white/10 pb-4">
+                  <h4 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Box className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                    <span>{isRtl ? 'برآورد آنلاین هزینه و زمان چاپ سه‌بعدی (3DPRICE)' : '3D Print Cost & Time Estimator'}</span>
                   </h4>
-                  <p className="text-xs text-slate-400 mt-1">
-                    {isRtl ? 'شبیه‌سازی پارامترهای CuraEngine و محاسبه بلادرنگ وزن فیلامنت و هزینه تمام‌شده قطعه صنعتی' : 'Simulate headless CuraEngine slicing parameters to calculate material usage and commercial estimates.'}
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                    {isRtl ? 'مشخصات دلخواه قطعه را تغییر دهید تا وزن مواد مصرفی و قیمت ساخت به شکل آنی محاسبه شود.' : 'Adjust model dimensions and quality below to see live material usage and pricing estimates.'}
                   </p>
                 </div>
 
@@ -1001,9 +1124,9 @@ export default function App() {
                   {/* Left: Inputs */}
                   <div className="space-y-4">
                     <div>
-                      <div className="flex justify-between text-xs text-slate-300 mb-1">
-                        <span>{isRtl ? 'حجم مش مدل (cm³):' : 'Mesh Volume (cm³):'}</span>
-                        <span className="font-mono text-indigo-400">{modelVolume} cm³</span>
+                      <div className="flex justify-between text-xs text-slate-700 dark:text-slate-300 mb-1">
+                        <span>{isRtl ? 'حجم تقریبی قطعه (سانتی‌متر مکعب):' : 'Part Volume (cm³):'}</span>
+                        <span className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold">{modelVolume} cm³</span>
                       </div>
                       <input
                         type="range"
@@ -1011,14 +1134,14 @@ export default function App() {
                         max="300"
                         value={modelVolume}
                         onChange={(e) => setModelVolume(parseInt(e.target.value))}
-                        className="w-full accent-indigo-500"
+                        className="w-full accent-indigo-600"
                       />
                     </div>
 
                     <div>
-                      <div className="flex justify-between text-xs text-slate-300 mb-1">
-                        <span>{isRtl ? 'تراکم توپر بودن یا اینفیل (Infill %):' : 'Infill Density (%):'}</span>
-                        <span className="font-mono text-cyan-400">{infillDensity}%</span>
+                      <div className="flex justify-between text-xs text-slate-700 dark:text-slate-300 mb-1">
+                        <span>{isRtl ? 'میزان توپر بودن قطعه (%):' : 'Solidness / Infill (%):'}</span>
+                        <span className="font-mono text-cyan-600 dark:text-cyan-400 font-semibold">{infillDensity}%</span>
                       </div>
                       <input
                         type="range"
@@ -1027,24 +1150,25 @@ export default function App() {
                         step="5"
                         value={infillDensity}
                         onChange={(e) => setInfillDensity(parseInt(e.target.value))}
-                        className="w-full accent-cyan-500"
+                        className="w-full accent-cyan-600"
                       />
                     </div>
 
                     <div>
-                      <div className="flex justify-between text-xs text-slate-300 mb-1">
-                        <span>{isRtl ? 'ارتفاع لایه پرینت (Layer Height):' : 'Layer Height (mm):'}</span>
-                        <span className="font-mono text-purple-400">{layerHeight} mm</span>
+                      <div className="flex justify-between text-xs text-slate-700 dark:text-slate-300 mb-1">
+                        <span>{isRtl ? 'دقت و ظرافت لایه‌ها:' : 'Layer Precision (mm):'}</span>
+                        <span className="font-mono text-purple-600 dark:text-purple-400 font-semibold">{layerHeight} mm</span>
                       </div>
                       <div className="grid grid-cols-3 gap-2">
                         {[0.12, 0.20, 0.28].map(h => (
                           <button
+                            type="button"
                             key={h}
                             onClick={() => setLayerHeight(h)}
-                            className={`py-1.5 rounded-lg text-xs font-mono border transition-all ${
+                            className={`py-1.5 rounded-lg text-xs font-mono border transition-all cursor-pointer ${
                               layerHeight === h
                                 ? 'bg-indigo-600 text-white border-indigo-500'
-                                : 'bg-slate-900 border-white/5 text-slate-400 hover:text-white'
+                                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
                             {h} mm
@@ -1054,18 +1178,19 @@ export default function App() {
                     </div>
 
                     <div>
-                      <label className="block text-xs text-slate-300 mb-1">
-                        {isRtl ? 'نوع متریال صنعتی:' : 'Polymer Material:'}
+                      <label className="block text-xs text-slate-700 dark:text-slate-300 mb-1">
+                        {isRtl ? 'جنس متریال ساخت:' : 'Material Type:'}
                       </label>
                       <div className="grid grid-cols-3 gap-2">
                         {(['PLA', 'PETG', 'ABS'] as const).map(m => (
                           <button
+                            type="button"
                             key={m}
                             onClick={() => setMaterial(m)}
-                            className={`py-1.5 rounded-lg text-xs font-mono border transition-all ${
+                            className={`py-1.5 rounded-lg text-xs font-mono border transition-all cursor-pointer ${
                               material === m
                                 ? 'bg-cyan-600 text-white border-cyan-500'
-                                : 'bg-slate-900 border-white/5 text-slate-400 hover:text-white'
+                                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
                             {m}
@@ -1076,35 +1201,35 @@ export default function App() {
                   </div>
 
                   {/* Right: Slicing Output Card */}
-                  <div className="bg-slate-900/80 border border-white/10 rounded-2xl p-6 flex flex-col justify-between space-y-4">
+                  <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 rounded-2xl p-6 flex flex-col justify-between space-y-4">
                     <div>
-                      <div className="text-xs text-slate-400 font-mono uppercase mb-1">
-                        {isRtl ? 'پیش‌فاکتور تولید خودکار' : 'Automated Production Quote'}
+                      <div className="text-xs text-slate-500 dark:text-slate-400 font-mono uppercase mb-1">
+                        {isRtl ? 'پیش‌فاکتور خودکار' : 'Instant Estimate'}
                       </div>
-                      <div className="text-2xl sm:text-3xl font-extrabold text-white">
-                        {totalQuoteToman.toLocaleString('fa-IR')} <span className="text-xs text-indigo-300">تومان</span>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2 border-t border-white/5 pt-3 text-xs font-mono">
-                      <div className="flex justify-between text-slate-400">
-                        <span>{isRtl ? 'تخمین وزن فیلامنت:' : 'Filament Weight:'}</span>
-                        <span className="text-white font-bold">{estimatedGrams} g</span>
-                      </div>
-                      <div className="flex justify-between text-slate-400">
-                        <span>{isRtl ? 'زمان تقریبی ساخت:' : 'Print Duration:'}</span>
-                        <span className="text-white font-bold">{printHours} {isRtl ? 'ساعت' : 'hrs'}</span>
-                      </div>
-                      <div className="flex justify-between text-slate-400">
-                        <span>{isRtl ? 'هزینه متریال خام:' : 'Raw Material:'}</span>
-                        <span className="text-slate-300">{materialCostToman.toLocaleString('fa-IR')} ت</span>
+                      <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+                        {totalQuoteToman.toLocaleString('fa-IR')} <span className="text-xs text-indigo-600 dark:text-indigo-300">تومان</span>
                       </div>
                     </div>
 
-                    <div className="bg-indigo-950/40 p-3 rounded-xl border border-indigo-500/20 text-[11px] text-indigo-300">
+                    <div className="space-y-2 border-t border-slate-200 dark:border-white/5 pt-3 text-xs font-mono">
+                      <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                        <span>{isRtl ? 'وزن مواد مصرفی:' : 'Material Weight:'}</span>
+                        <span className="text-slate-900 dark:text-white font-bold">{estimatedGrams} g</span>
+                      </div>
+                      <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                        <span>{isRtl ? 'زمان تقریبی ساخت:' : 'Estimated Time:'}</span>
+                        <span className="text-slate-900 dark:text-white font-bold">{printHours} {isRtl ? 'ساعت' : 'hrs'}</span>
+                      </div>
+                      <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                        <span>{isRtl ? 'هزینه متریال خام:' : 'Raw Material Cost:'}</span>
+                        <span className="text-slate-700 dark:text-slate-300">{materialCostToman.toLocaleString('fa-IR')} ت</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-indigo-50 dark:bg-indigo-950/40 p-3 rounded-xl border border-indigo-200 dark:border-indigo-500/20 text-[11px] text-indigo-800 dark:text-indigo-300">
                       {isRtl 
-                        ? 'در پروژه اصلی 3DPRICE، این محاسبات مستقیماً از پارس فایل هندسی STL با هسته CuraEngine لینوکس استخراج می‌شود.'
-                        : 'In production 3DPRICE, geometry toolpaths and extrusion rates are computed directly via headless CuraEngine.'}
+                        ? 'در نسخه کامل 3DPRICE، مشتری کافی است فایل سه‌بعدی را آپلود کند تا قیمت دقیق در لحظه حساب شود.'
+                        : 'In full 3DPRICE production, customers just upload their 3D model file and receive an exact automatic quote.'}
                     </div>
                   </div>
                 </div>
@@ -1114,37 +1239,37 @@ export default function App() {
             {/* 4. Locatime Geolocation Radar */}
             {activeTab === 'locatime' && (
               <div className="space-y-6">
-                <div className="border-b border-white/10 pb-4">
-                  <h4 className="text-lg font-bold text-white flex items-center gap-2">
-                    <Sun className="w-5 h-5 text-amber-400" />
-                    <span>{isRtl ? 'رادار موقعیت مکانی و زمان نجومی (locatime)' : 'Locatime Spatial & Astronomical Radar'}</span>
+                <div className="border-b border-slate-200 dark:border-white/10 pb-4">
+                  <h4 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Sun className="w-5 h-5 text-amber-500 dark:text-amber-400" />
+                    <span>{isRtl ? 'رادار ساعت و موقعیت خورشید (locatime)' : 'Locatime Solar & Timezone Radar'}</span>
                   </h4>
-                  <p className="text-xs text-slate-400 mt-1">
-                    {isRtl ? 'تجربه بصری زنده از ساعت و زاویه خورشید، الهام‌گرفته از سرویس فعال در ipt.startstar.ir' : 'Live visual spatial composition of solar progression and timezone geometry.'}
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                    {isRtl ? 'نمایش زنده زمان محلی، زمان جهانی و موقعیت خورشید در آسمان — نمونه فعال در ipt.startstar.ir' : 'Live visualization of local time, UTC, and solar elevation — inspired by ipt.startstar.ir.'}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
-                  <div className="bg-slate-900/60 p-5 rounded-2xl border border-white/5 space-y-1">
-                    <div className="text-xs text-slate-400">{isRtl ? 'زمان محلی دستگاه' : 'Local Device Time'}</div>
-                    <div className="text-2xl font-bold font-mono text-cyan-400">{timeState.localString}</div>
+                  <div className="bg-white dark:bg-slate-900/60 p-5 rounded-2xl border border-slate-200 dark:border-white/5 space-y-1">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">{isRtl ? 'ساعت محلی دستگاه شما' : 'Your Local Time'}</div>
+                    <div className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400">{timeState.localString}</div>
                   </div>
-                  <div className="bg-slate-900/60 p-5 rounded-2xl border border-white/5 space-y-1">
-                    <div className="text-xs text-slate-400">{isRtl ? 'زمان استاندارد جهانی' : 'Coordinated Universal Time'}</div>
-                    <div className="text-2xl font-bold font-mono text-indigo-400">{timeState.utcString}</div>
+                  <div className="bg-white dark:bg-slate-900/60 p-5 rounded-2xl border border-slate-200 dark:border-white/5 space-y-1">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">{isRtl ? 'ساعت استاندارد جهانی' : 'Universal Time (UTC)'}</div>
+                    <div className="text-2xl font-bold font-mono text-indigo-600 dark:text-indigo-400">{timeState.utcString}</div>
                   </div>
-                  <div className="bg-slate-900/60 p-5 rounded-2xl border border-white/5 space-y-1">
-                    <div className="text-xs text-slate-400">{isRtl ? 'زاویه تخمینی خورشید' : 'Solar Elevation Angle'}</div>
-                    <div className="text-2xl font-bold font-mono text-amber-400">{timeState.sunAngle}°</div>
+                  <div className="bg-white dark:bg-slate-900/60 p-5 rounded-2xl border border-slate-200 dark:border-white/5 space-y-1">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">{isRtl ? 'زاویه تقریبی خورشید' : 'Estimated Sun Angle'}</div>
+                    <div className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400">{timeState.sunAngle}°</div>
                   </div>
                 </div>
 
-                <div className="bg-slate-900/80 p-6 rounded-2xl border border-white/10 space-y-3">
-                  <div className="flex justify-between text-xs text-slate-300">
-                    <span>{isRtl ? 'مسیر روزانه خورشید' : 'Solar Progression'}</span>
-                    <span className="font-mono text-slate-400">{timeState.tzName}</span>
+                <div className="bg-white dark:bg-slate-900/80 p-6 rounded-2xl border border-slate-200 dark:border-white/10 space-y-3">
+                  <div className="flex justify-between text-xs text-slate-700 dark:text-slate-300">
+                    <span>{isRtl ? 'مسیر روزانه خورشید' : 'Daily Solar Progress'}</span>
+                    <span className="font-mono text-slate-500 dark:text-slate-400">{timeState.tzName}</span>
                   </div>
-                  <div className="w-full bg-slate-800 rounded-full h-3 overflow-hidden">
+                  <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-3 overflow-hidden">
                     <div
                       className="bg-gradient-to-r from-indigo-500 via-amber-400 to-cyan-400 h-full rounded-full transition-all duration-1000"
                       style={{ width: `${Math.min(Math.max((new Date().getHours() / 24) * 100, 10), 95)}%` }}
@@ -1155,9 +1280,9 @@ export default function App() {
                       href="https://github.com/aliaslany/locatime"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300 font-medium"
+                      className="inline-flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 font-medium"
                     >
-                      <span>{isRtl ? 'مشاهده سورس‌کد پروژه locatime در گیت‌هاب' : 'Inspect locatime Source Code on GitHub'}</span>
+                      <span>{isRtl ? 'مشاهده کد پروژه در گیت‌هاب' : 'Inspect Source on GitHub'}</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   </div>
@@ -1168,33 +1293,34 @@ export default function App() {
             {/* 5. ExamBuddy / startStar AI Tutor */}
             {activeTab === 'exambuddy' && (
               <div className="space-y-6">
-                <div className="border-b border-white/10 pb-4 flex items-center justify-between">
+                <div className="border-b border-slate-200 dark:border-white/10 pb-4 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h4 className="text-lg font-bold text-white flex items-center gap-2">
-                      <Sparkles className="w-5 h-5 text-indigo-400" />
-                      <span>{isRtl ? 'دستیار آموزشی هوشمند startStar (ExamBuddy)' : 'startStar Educational Assistant (ExamBuddy)'}</span>
+                    <h4 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                      <Sparkles className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                      <span>{isRtl ? 'دستیار هوشمند آموزشی (ExamBuddy)' : 'Smart Educational Assistant (ExamBuddy)'}</span>
                     </h4>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                       {isRtl 
-                        ? 'نمونه راه‌حل‌های گام‌به‌گام و تحلیل تشریحی سوالات امتحانی به زبان فارسی'
-                        : 'Step-by-step interactive problem solutions & pedagogical AI tutor module.'}
+                        ? 'پاسخ‌گویی ساده و گام‌به‌گام به پرسش‌ها — همراه با اسنیپت فنی جداگانه برای علاقه‌مندان برنامه‌نویسی'
+                        : 'Clear plain-language answers first, with a collapsible Technical Snippet for developers.'}
                     </p>
                   </div>
                   <button
+                    type="button"
                     onClick={() => setShowKeyInput(!showKeyInput)}
-                    className="text-xs text-slate-400 hover:text-white flex items-center gap-1 font-mono"
+                    className="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 font-mono cursor-pointer"
                   >
-                    <KeySquare className="w-3.5 h-3.5 text-indigo-400" />
-                    <span>{showKeyInput ? 'بستن' : 'کلید دلخواه'}</span>
+                    <KeySquare className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                    <span>{showKeyInput ? (isRtl ? 'بستن' : 'Close') : (isRtl ? 'کلید دلخواه' : 'Custom API Key')}</span>
                   </button>
                 </div>
 
                 {showKeyInput && (
-                  <div className="bg-slate-900 p-4 rounded-xl border border-white/10 space-y-2 text-xs">
-                    <label className="text-slate-300 block">
+                  <div className="bg-slate-100 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-white/10 space-y-2 text-xs">
+                    <label className="text-slate-700 dark:text-slate-300 block">
                       {isRtl 
-                        ? 'وارد کردن اختیاری کلید Gemini شخصی (ذخیره امن در مرورگر):'
-                        : 'Optional Bring-Your-Own Gemini API Key (stored in local browser memory):'}
+                        ? 'وارد کردن اختیاری کلید Gemini شخصی (فقط در مرورگر شما ذخیره می‌شود):'
+                        : 'Optional Bring-Your-Own Gemini API Key (stored only in your browser):'}
                     </label>
                     <div className="flex gap-2">
                       <input
@@ -1202,11 +1328,12 @@ export default function App() {
                         placeholder="AIzaSy..."
                         value={customKey}
                         onChange={(e) => setCustomKey(e.target.value)}
-                        className="bg-slate-950 border border-white/10 rounded-lg p-2 text-xs flex-1 text-white font-mono"
+                        className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-lg p-2 text-xs flex-1 text-slate-900 dark:text-white font-mono"
                       />
                       <button
+                        type="button"
                         onClick={() => alert(isRtl ? 'کلید با موفقیت ثبت شد.' : 'Key registered locally.')}
-                        className="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs"
+                        className="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs cursor-pointer"
                       >
                         {isRtl ? 'ذخیره' : 'Save'}
                       </button>
@@ -1214,20 +1341,21 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Precomputed Educational Walkthroughs */}
-                <div className="grid grid-cols-3 gap-2">
+                {/* Topic Selector (Simple Labels) */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {[
-                    { id: 'systems', label: isRtl ? 'معماری سیستم پیام‌رسان' : 'Messaging Systems' },
-                    { id: 'math', label: isRtl ? 'بهینه‌سازی حجم هندسی ۳بعدی' : '3D Geometry Math' },
-                    { id: 'physics', label: isRtl ? 'مکانیک حرارتی تزریق فیلامنت' : 'Thermal Slicing Physics' }
+                    { id: 'systems', label: isRtl ? 'مدیریت ارسال پیام انبوه' : 'Reliable Bulk Messaging' },
+                    { id: 'math', label: isRtl ? 'محاسبه قیمت چاپ ۳بعدی' : '3D Price Accuracy' },
+                    { id: 'physics', label: isRtl ? 'تضمین کیفیت و ظرافت چاپ' : 'Print Quality Control' }
                   ].map(cat => (
                     <button
+                      type="button"
                       key={cat.id}
                       onClick={() => setExamCategory(cat.id as any)}
-                      className={`p-2.5 rounded-xl text-xs font-medium border transition-all ${
+                      className={`p-2.5 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
                         examCategory === cat.id
-                          ? 'bg-indigo-600/20 border-indigo-500 text-indigo-200'
-                          : 'bg-slate-900 border-white/5 text-slate-400 hover:text-white'
+                          ? 'bg-indigo-50 dark:bg-indigo-600/20 border-indigo-500 text-indigo-800 dark:text-indigo-200'
+                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-white/5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
                       {cat.label}
@@ -1235,43 +1363,86 @@ export default function App() {
                   ))}
                 </div>
 
-                <div className="bg-slate-900/80 border border-white/10 rounded-2xl p-5 space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-bold text-indigo-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                {/* Simple Client-Friendly Answer + Collapsible Technical Snippet */}
+                <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 rounded-2xl p-5 space-y-4">
+                  <div className="flex items-center gap-2 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                     <span>
-                      {examCategory === 'systems' && (isRtl ? 'مسئله: چگونه می‌توان ارسال همزمان به ۴ پلتفرم را بدون قفل‌شدگی صف پیاده کرد؟' : 'Problem: Non-blocking fanout concurrency across diverse messenger APIs')}
-                      {examCategory === 'math' && (isRtl ? 'مسئله: محاسبه انتگرال حجم مدل مش STL جهت برآورد هزینه پلیمر' : 'Problem: Volume integration of non-manifold STL triangular meshes')}
-                      {examCategory === 'physics' && (isRtl ? 'مسئله: اثر ویسکوزیته و سرعت سردشدن لایه اکستروژن روی چسبندگی قطعه' : 'Problem: Thermal extrusion viscosity in FDM 3D printing')}
+                      {examCategory === 'systems' && (isRtl ? 'سوال: چطور مطمئن شویم یک پیام بدون خطا به همه پیام‌رسان‌ها برسد؟' : 'Question: How do we ensure a message reaches all platforms reliably?')}
+                      {examCategory === 'math' && (isRtl ? 'سوال: هزینه دقیق ساخت یک قطعه سه‌بعدی چطور پیش از چاپ حساب می‌شود؟' : 'Question: How is the exact material weight of a 3D part calculated upfront?')}
+                      {examCategory === 'physics' && (isRtl ? 'سوال: چطور از خراب نشدن قطعات ظریف هنگام پرینت سه‌بعدی مطمئن شویم؟' : 'Question: How do we prevent delicate 3D parts from warping during printing?')}
                     </span>
                   </div>
 
-                  <div className="text-xs text-slate-300 leading-relaxed space-y-2 border-t border-white/5 pt-3">
+                  {/* Plain Answer */}
+                  <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed border-t border-slate-200 dark:border-white/5 pt-3">
                     {examCategory === 'systems' && (
                       <p>
-                        {isRtl ? (
-                          'پاسخ تحلیلی ExamBuddy: در پروژه Multi_sender، از الگوی Driver-Adapter استفاده شده است. هر ارسال‌کننده (Telegram, Bale, Rubika, Eitaa) به عنوان یک Worker ناهمگام (Async Worker) مستقل اجرا می‌شود. در صورت Timeout یا Rate Limit در یکی از پیام‌رسان‌ها، سیستم با Exponential Backoff تلاش مجدد را آغاز می‌کند بدون آنکه بر فرآیند ارسال سایر پیام‌رسان‌ها تاثیری بگذارد.'
-                        ) : (
-                          'Solution: Multi_sender applies the Driver-Adapter pattern. Each messenger runner executes in an independent async promise context. Exponential backoffs on rate limits ensure one slow API never blocks the remaining channels.'
-                        )}
+                        {isRtl
+                          ? 'پاسخ ساده: سیستم برای هر پیام‌رسان یک خط ارسال جداگانه باز می‌کند. اگر یکی از پیام‌رسان‌ها موقتاً کند شود، برنامه خودش کمی صبر می‌کند و دوباره تلاش می‌کند؛ بدون اینکه ارسال به سایر کانال‌ها متوقف شود.'
+                          : 'Plain Answer: Each platform gets its own independent sending lane. If one network slows down, the system automatically retries it later without delaying any of the other channels.'}
                       </p>
                     )}
                     {examCategory === 'math' && (
                       <p>
-                        {isRtl ? (
-                          'پاسخ تحلیلی ExamBuddy: در موتور 3DPRICE، فایل‌های STL به مثلث‌های سه‌بعدی تجزیه می‌شوند. با اعمال قضیه دیورژانس گاوس بر روی تک‌تک وجوه مثلثی، حجم بسته به صورت دقیق بدون نیاز به بارگذاری سنگین در حافظه محاسبه شده و ضربدر دانسیته متریال (مثلاً ۱.۲۴ برای PLA) می‌گردد.'
-                        ) : (
-                          'Solution: 3DPRICE applies the Gauss Divergence Theorem across signed tetrahedral volumes formed by triangular facets, yielding exact cubic volume with low memory consumption.'
-                        )}
+                        {isRtl
+                          ? 'پاسخ ساده: برنامه به‌صورت خودکار حجم دقیق مدل شما را اندازه می‌گیرد و با توجه به جنس انتخابی، مقدار مواد مصرفی و هزینه واقعی را قبل از شروع کار به شما نشان می‌دهد.'
+                          : 'Plain Answer: The calculator measures the exact interior volume of your model and combines it with material weight so you see an accurate upfront quote.'}
                       </p>
                     )}
                     {examCategory === 'physics' && (
                       <p>
-                        {isRtl ? (
-                          'پاسخ تحلیلی ExamBuddy: زمان خنک‌سازی لایه با پارامترهای CuraEngine کنترل می‌شود. در صورتی که زمان چاپ یک لایه کمتر از ۱۰ ثانیه باشد، فن خنک‌کننده حداکثر توان خود را اعمال می‌کند تا از دفورمه شدن قطعه نهایی در قطعات ظریف جلوگیری شود.'
-                        ) : (
-                          'Solution: Thermal bonding between adjacent layers requires maintaining glass transition temperature (Tg) thresholds, managed via CuraEngine dynamic minimum layer time overrides.'
-                        )}
+                        {isRtl
+                          ? 'پاسخ ساده: سیستم به‌طور هوشمند دمای نازل و سرعت خنک‌کننده را بر اساس ظرافت هر لایه تنظیم می‌کند تا قطعه نهایی صاف و بدون تغییر شکل تحویل داده شود.'
+                          : 'Plain Answer: Smart cooling rules slow down delicate layers and adjust fan speed automatically so fine details come out crisp and accurate.'}
                       </p>
+                    )}
+                  </div>
+
+                  {/* Collapsible Technical Snippet */}
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setShowExamTechSnippet(s => !s)}
+                      aria-expanded={showExamTechSnippet}
+                      className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Code2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                        <span>{isRtl ? 'مشاهده اسنیپت فنی (توضیح تخصصی برنامه‌نویسی)' : 'View Technical Snippet (Engineering Explanation)'}</span>
+                      </span>
+                      <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform duration-200 ${showExamTechSnippet ? 'rotate-180' : ''}`} />
+                    </button>
+
+                    {showExamTechSnippet && (
+                      <div className="mt-2.5 rounded-xl bg-slate-950 text-slate-300 p-4 border border-slate-800 text-xs leading-relaxed space-y-2">
+                        <div className="font-mono text-[11px] text-cyan-400">
+                          {examCategory === 'systems' && '// Architecture: Driver-Adapter + Async Worker + Exponential Backoff'}
+                          {examCategory === 'math' && '// Geometry: Signed Tetrahedral Volume via Gauss Divergence Theorem'}
+                          {examCategory === 'physics' && '// Slicer Control: CuraEngine Minimum Layer Time + Tg Cooling'}
+                        </div>
+                        {examCategory === 'systems' && (
+                          <p>
+                            {isRtl
+                              ? 'در پروژه Multi_sender از الگوی Driver-Adapter استفاده شده است. هر ارسال‌کننده (Telegram, Bale, Rubika, Eitaa) به عنوان یک Worker ناهمگام مستقل اجرا می‌شود و در زمان Timeout یا Rate Limit با Exponential Backoff ایزوله می‌گردد.'
+                              : 'Multi_sender applies the Driver-Adapter pattern where each messenger runs in an isolated async promise context with exponential backoff on rate limits.'}
+                          </p>
+                        )}
+                        {examCategory === 'math' && (
+                          <p>
+                            {isRtl
+                              ? 'در موتور 3DPRICE فایل‌های STL به مثلث‌های سه‌بعدی تجزیه شده و با قضیه دیورژانس گاوس روی تک‌تک وجوه مثلثی، حجم دقیق بسته با مصرف حافظه بسیار کم محاسبه و در دانسیته پلیمر ضرب می‌شود.'
+                              : '3DPRICE applies the Gauss Divergence Theorem across signed tetrahedral volumes formed by STL triangular facets for O(1) memory volume calculation.'}
+                          </p>
+                        )}
+                        {examCategory === 'physics' && (
+                          <p>
+                            {isRtl
+                              ? 'زمان خنک‌سازی هر لایه با پارامترهای CuraEngine کنترل می‌شود؛ برای لایه‌های زیر ۱۰ ثانیه، توان فن خنک‌کننده روی حداکثر تنظیم می‌گردد تا از دفورمگی حرارتی جلوگیری شود.'
+                              : 'Inter-layer bonding keeps polymer temperatures below distortion thresholds via CuraEngine minimum layer time overrides.'}
+                          </p>
+                        )}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -1287,62 +1458,62 @@ export default function App() {
       {/* Commercial Value & Commissioning Workflow */}
       <section id="principles" className="py-20 px-4 max-w-6xl mx-auto space-y-12">
         <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-1.5 text-purple-400 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 text-purple-700 dark:text-purple-400 text-xs font-semibold uppercase tracking-wider">
             <Zap className="w-4 h-4" />
             <span>{isRtl ? 'چرا سفارش پروژه به startStar؟' : 'Why Commission With startStar'}</span>
           </div>
-          <h3 className="text-2xl sm:text-4xl font-bold text-white">
+          <h3 className="text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white">
             {isRtl
-              ? 'کیفیت مهندسی، هزینه نگهداری ناچیز و تحویل قابل اتکا'
-              : 'Production Engineering Built for Business ROI'}
+              ? 'کارایی واقعی، هزینه نگهداری بسیار کم و تحویل مطمئن'
+              : 'Reliable Results, Low Operating Cost & Transparent Delivery'}
           </h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="glass-panel p-6 rounded-3xl border border-white/10 space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+          <div className="glass-panel p-6 rounded-3xl border border-slate-200 dark:border-white/10 space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 dark:bg-indigo-500/15 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
               <DollarSign className="w-6 h-6" />
             </div>
-            <h4 className="text-base font-bold text-white">
-              {isRtl ? 'کاهش تا ۹۰٪ هزینه‌های زیرساخت ابری' : 'Zero-Waste Cloud Economics'}
+            <h4 className="text-base font-bold text-slate-900 dark:text-white">
+              {isRtl ? 'کاهش تا ۹۰٪ هزینه‌های ماهانه سرور' : 'Up to 90% Lower Server Bills'}
             </h4>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               {isRtl ? (
-                'با تکیه بر معماری بدون سرور (Cloudflare Workers و GitHub Actions)، برای ربات‌ها و کراولرهای شما نیازی به پرداخت هزینه‌های سنگین سرور ۲۴ ساعته ماهانه نیست.'
+                'ربات‌ها و وب‌سایت‌های شما طوری ساخته می‌شوند که برای اجرا نیاز به اجاره سرورهای گران‌قیمت ماهانه نداشته باشید و فقط هزینه مصرف واقعی را بپردازید.'
               ) : (
-                'By leveraging Cloudflare Edge Workers and ephemeral runners, ongoing VPS expenses are drastically minimized for bots, APIs, and web storefronts.'
+                'Systems are engineered to run on lightweight edge & cloud infrastructure so you avoid expensive monthly server rentals.'
               )}
             </p>
           </div>
 
-          <div className="glass-panel p-6 rounded-3xl border border-white/10 space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+          <div className="glass-panel p-6 rounded-3xl border border-slate-200 dark:border-white/10 space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 dark:bg-cyan-500/15 border border-cyan-500/20 flex items-center justify-center text-cyan-700 dark:text-cyan-400">
               <Layers className="w-6 h-6" />
             </div>
-            <h4 className="text-base font-bold text-white">
-              {isRtl ? 'تسلط کامل بر اکوسیستم داخلی و جهانی' : 'Domestic & Global Stack Mastery'}
+            <h4 className="text-base font-bold text-slate-900 dark:text-white">
+              {isRtl ? 'تسلط بر سرویس‌های داخلی و بین‌المللی' : 'Local & Global Ecosystem Mastery'}
             </h4>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               {isRtl ? (
-                'پیاده‌سازی یکپارچه پیام‌رسان‌ها و سرویس‌های بومی (تلگرام، بله، روبیکا، ایتا، دیوار و تایید تراکنش بانکی) در کنار فناوری‌های مدرن روز (React 19، Next.js، پایتون، هوش مصنوعی).'
+                'تجربه واقعی در اتصال تلگرام، بله، روبیکا، ایتا، مدیریت آگهی‌های دیوار، درگاه‌های پرداخت و همچنین طراحی وب‌سایت و ابزارهای هوش مصنوعی.'
               ) : (
-                'Seamless integration across regional APIs (Telegram, Bale, Rubika, Eitaa, payment verification) and modern stacks (React 19, Next.js, Python, AI/RAG).'
+                'Hands-on integration across Telegram, Bale, Rubika, Eitaa, Divar classifieds automation, payment flows, modern websites, and AI tools.'
               )}
             </p>
           </div>
 
-          <div className="glass-panel p-6 rounded-3xl border border-white/10 space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+          <div className="glass-panel p-6 rounded-3xl border border-slate-200 dark:border-white/10 space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/20 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
               <ShieldCheck className="w-6 h-6" />
             </div>
-            <h4 className="text-base font-bold text-white">
-              {isRtl ? 'شفافیت کامل و پیش‌نمایش زنده پیش از تحویل' : 'Transparent Delivery & Live Previews'}
+            <h4 className="text-base font-bold text-slate-900 dark:text-white">
+              {isRtl ? 'پیش‌نمایش آنلاین و تحویل گام‌به‌گام' : 'Live Preview & Clear Handover'}
             </h4>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               {isRtl ? (
-                'پیشرفت پروژه را گام‌به‌گام روی آدرس دمو زنده مشاهده و تست می‌کنید و در پایان سورس‌کد تمیز، مستندات و دسترسی کامل به شما تحویل داده می‌شود.'
+                'در تمام مراحل می‌توانید کار را روی لینک دمو زنده امتحان کنید و در پایان سورس‌کد مرتب، راهنمای کاربری و مالکیت کامل را تحویل بگیرید.'
               ) : (
-                'Review live staging builds on dedicated subdomains throughout development, culminating in clean TypeScript/Python source handover and deployment.'
+                'Test working progress live on a dedicated preview link throughout development, followed by full source ownership and simple training.'
               )}
             </p>
           </div>
@@ -1353,33 +1524,33 @@ export default function App() {
           {[
             {
               step: '01',
-              titleFa: 'تحلیل نیاز و پیشنهاد معماری',
-              titleEn: 'Scoping & Architecture Plan',
-              descFa: 'بررسی دقیق هدف تجاری شما، انتخاب تکنولوژی به‌صرفه و اعلام زمان و هزینه شفاف.',
-              descEn: 'Clarify your business goals, select the leanest architecture, and lock timeline & scope.',
+              titleFa: 'گفتگو، بررسی نیاز و برآورد شفاف',
+              titleEn: 'Discovery & Transparent Quote',
+              descFa: 'نیاز کسب‌وکار شما را به زبان ساده بررسی می‌کنیم و هزینه و زمان دقیق تحویل را اعلام می‌کنیم.',
+              descEn: 'We clarify your business goals in plain language and lock a clear budget and timeline.',
             },
             {
               step: '02',
-              titleFa: 'توسعه و پیش‌نمایش زنده',
-              titleEn: 'Build & Live Staging Preview',
-              descFa: 'ساخت ماژولار ربات، سایت یا نرم‌افزار و تست آنلاین شما روی زیر‌دامنه دمو پیش از انتشار.',
-              descEn: 'Iterative development with live staging previews so you test real flows early.',
+              titleFa: 'ساخت و تست آنلاین پیش از انتشار',
+              titleEn: 'Build & Interactive Preview',
+              descFa: 'ربات، سایت یا پلتفرم به شکل مرحله‌ای ساخته می‌شود تا روی لینک دمو زنده عملکرد آن را تست کنید.',
+              descEn: 'Your bot, website, or platform is built in milestones with a live staging link for feedback.',
             },
             {
               step: '03',
-              titleFa: 'استقرار نهایی و تحویل کامل',
-              titleEn: 'Production Launch & Handover',
-              descFa: 'اتصال دامنه، راه‌اندازی Cloudflare/سرور، تحویل سورس و آموزش مدیریت سامانه.',
-              descEn: 'Domain & edge setup, clean codebase ownership, documentation, and operational handover.',
+              titleFa: 'راه‌اندازی نهایی و آموزش کاربری',
+              titleEn: 'Launch & Smooth Handover',
+              descFa: 'اتصال دامنه و سرویس‌ها، تحویل سورس‌کد و آموزش کامل روش استفاده به تیم شما.',
+              descEn: 'Domain setup, full codebase ownership, and friendly walkthrough so your team can run it right away.',
             },
           ].map((item) => (
-            <div key={item.step} className="glass-panel rounded-2xl p-5 border border-white/10 flex items-start gap-4">
-              <span className="font-mono text-sm font-extrabold text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2.5 py-1 rounded-lg shrink-0">
+            <div key={item.step} className="glass-panel rounded-2xl p-5 border border-slate-200 dark:border-white/10 flex items-start gap-4">
+              <span className="font-mono text-sm font-extrabold text-cyan-700 dark:text-cyan-300 bg-cyan-500/10 dark:bg-cyan-500/15 border border-cyan-500/30 px-2.5 py-1 rounded-lg shrink-0">
                 {item.step}
               </span>
               <div className="space-y-1">
-                <h5 className="text-sm font-bold text-white">{isRtl ? item.titleFa : item.titleEn}</h5>
-                <p className="text-xs text-slate-400 leading-relaxed">{isRtl ? item.descFa : item.descEn}</p>
+                <h5 className="text-sm font-bold text-slate-900 dark:text-white">{isRtl ? item.titleFa : item.titleEn}</h5>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{isRtl ? item.descFa : item.descEn}</p>
               </div>
             </div>
           ))}
@@ -1398,13 +1569,51 @@ export default function App() {
       />
 
       {/* Footer */}
-      <footer className="py-8 px-4 border-t border-white/5 text-center text-xs text-slate-500 space-y-2">
+      <footer className="py-10 px-4 border-t border-slate-200 dark:border-white/5 text-center text-xs text-slate-600 dark:text-slate-400 space-y-4">
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <a
+            href="https://t.me/Divarassist"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-300 hover:underline font-medium"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            <span>{isRtl ? 'سفارش و مشاوره تلگرام: @Divarassist' : 'Telegram Order: @Divarassist'}</span>
+          </a>
+          <a
+            href="https://t.me/divaradsassist"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 hover:underline font-medium"
+          >
+            <Megaphone className="w-3.5 h-3.5" />
+            <span>{isRtl ? 'کانال «خدماتِ ما»: @divaradsassist' : 'Channel «خدماتِ ما»: @divaradsassist'}</span>
+          </a>
+          <a
+            href="https://github.com/aliaslany"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300 hover:underline font-medium"
+          >
+            <GithubIcon className="w-3.5 h-3.5" />
+            <span>GitHub (@aliaslany)</span>
+          </a>
+          <a
+            href="https://www.linkedin.com/in/aliaslanik/"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-[#0A66C2] dark:text-[#70b5f9] hover:underline font-medium"
+          >
+            <LinkedinIcon className="w-3.5 h-3.5" />
+            <span>LinkedIn</span>
+          </a>
+        </div>
         <p>
           {isRtl 
-            ? 'استودیو مهندسی startStar | طراحی و توسعه ربات، وب‌سایت، پلتفرم SaaS و نرم‌افزارهای سفارشی'
-            : 'startStar Engineering Studio | Custom Bots, Websites, SaaS Platforms & Software Delivery'}
+            ? 'استودیو startStar | طراحی و ساخت ربات، وب‌سایت، پلتفرم و نرم‌افزارهای اختصاصی'
+            : 'startStar Studio | Custom Bots, Websites, Platforms & Business Software'}
         </p>
-        <p className="font-mono text-[11px] text-slate-600">
+        <p className="font-mono text-[11px] text-slate-500">
           startStar Platform © {new Date().getFullYear()} Ali Aslani (@aliaslany) | All Rights Reserved
         </p>
       </footer>

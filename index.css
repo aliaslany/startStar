@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Vazirmatn", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-en: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -11,9 +13,14 @@
   }
   body {
     font-family: var(--font-sans);
-    background-color: #080B11;
-    color: #F3F4F6;
+    background-color: #f8fafc;
+    color: #0f172a;
     overflow-x: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  html.dark body {
+    background-color: #080b11;
+    color: #f3f4f6;
   }
 }
 
@@ -23,29 +30,54 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #080B11;
+  background: #f1f5f9;
+}
+html.dark ::-webkit-scrollbar-track {
+  background: #080b11;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1F293D;
+  background: #cbd5e1;
   border-radius: 9999px;
 }
+html.dark ::-webkit-scrollbar-thumb {
+  background: #1f293d;
+}
 ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
   background: #374151;
 }
 
-/* Ambient glow & glassmorphic patterns */
+/* Ambient glow & glassmorphic patterns (Light + Dark) */
 .glass-panel {
-  background: rgba(13, 19, 33, 0.7);
+  background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(16px);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 28px -12px rgba(15, 23, 42, 0.12);
+}
+
+html.dark .glass-panel {
+  background: rgba(13, 19, 33, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
 }
 
 .glass-panel-hover:hover {
+  border-color: rgba(79, 70, 229, 0.35);
+  box-shadow: 0 12px 32px -12px rgba(79, 70, 229, 0.18);
+}
+
+html.dark .glass-panel-hover:hover {
   border-color: rgba(99, 102, 241, 0.35);
   box-shadow: 0 10px 35px -10px rgba(99, 102, 241, 0.15);
 }
 
 .radial-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
   background-size: 28px 28px;
+}
+
+html.dark .radial-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
 }
