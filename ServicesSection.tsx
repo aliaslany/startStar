@@ -23,6 +23,8 @@ interface ServiceItem {
   descEn: string;
   deliverablesFa: string[];
   deliverablesEn: string[];
+  plainDetailFa: string;
+  plainDetailEn: string;
   snippetFa: string;
   snippetEn: string;
   liveExamples: Array<{ label: string; url: string }>;
@@ -44,6 +46,10 @@ const SERVICES: ServiceItem[] = [
       'Order-taking bots, customer assistants, multi-channel publishers (Telegram, Bale, Eitaa, Rubika), and live alert monitors with minimal hosting cost.',
     deliverablesFa: ['ربات فروش و پشتیبانی', 'شکار و ارسال لحظه‌ای آگهی', 'کمترین هزینه نگهداری ماهانه'],
     deliverablesEn: ['Order & Support Bots', 'Real-time Ad & Price Alerts', 'Ultra-Low Hosting Cost'],
+    plainDetailFa:
+      'این ربات‌ها روی زیرساخت ابری سبک اجرا می‌شوند؛ یعنی بدون نیاز به اجاره سرورهای گران‌قیمت ماهانه، شبانه‌روزی پیام مشتریان را پاسخ می‌دهند یا آگهی‌ها و تغییرات قیمت را هم‌زمان در کانال‌های شما منتشر می‌کنند.',
+    plainDetailEn:
+      'These bots run on lightweight serverless infrastructure — operating 24/7 to answer inquiries, track classifieds or prices, and post across your messaging channels with minimal monthly upkeep.',
     snippetFa: 'stack: Python / TypeScript + Cloudflare Workers / GitHub Actions Cron\nchannels: Telegram Bot API, Bale, Rubika, Eitaa\nstate: Edge KV / D1 / Zero-VPS serverless webhooks',
     snippetEn: 'stack: Python / TypeScript + Cloudflare Workers / GitHub Actions Cron\nchannels: Telegram Bot API, Bale, Rubika, Eitaa\nstate: Edge KV / D1 / Zero-VPS serverless webhooks',
     liveExamples: [
@@ -67,6 +73,10 @@ const SERVICES: ServiceItem[] = [
       'Fast, mobile-friendly business websites, online storefronts, and easy-to-use Persian/English management dashboards built to convert visitors.',
     deliverablesFa: ['فروشگاه آنلاین و درگاه پرداخت', 'پنل مدیریت ساده و فارسی', 'سرعت بالا و مناسب گوگل'],
     deliverablesEn: ['Online Storefront & Checkout', 'Clean RTL/LTR Admin Panel', 'Fast Loading & SEO Ready'],
+    plainDetailFa:
+      'وب‌سایت شما با سرعت لود بالا و چیدمان استاندارد برای موبایل ساخته می‌شود تا بازدیدکننده راحت خرید یا سفارش انجام دهد و خودتان با یک پنل ساده محصولات و متن‌ها را تغییر دهید.',
+    plainDetailEn:
+      'Your site is engineered for mobile speed and clear buyer journeys, paired with a straightforward admin dashboard so your team can manage listings and orders effortlessly.',
     snippetFa: 'stack: React 19 / Next.js + Tailwind CSS v4 + TypeScript\nbackend: Cloudflare Pages/D1 or PostgreSQL + REST API\nfeatures: RTL/LTR localization, JSON-LD SEO, Edge CDN',
     snippetEn: 'stack: React 19 / Next.js + Tailwind CSS v4 + TypeScript\nbackend: Cloudflare Pages/D1 or PostgreSQL + REST API\nfeatures: RTL/LTR localization, JSON-LD SEO, Edge CDN',
     liveExamples: [
@@ -90,6 +100,10 @@ const SERVICES: ServiceItem[] = [
       'Custom quoting engines, internal business dashboards, Android utilities (such as payment SMS matching), and tailored SaaS platforms.',
     deliverablesFa: ['سامانه استعلام و محاسبه قیمت', 'اپلیکیشن اندروید و ابزار دسکتاپ', 'اتصال یکپارچه به سرویس‌های شما'],
     deliverablesEn: ['Automated Quoting Engines', 'Android & Desktop Utilities', 'Custom API Integrations'],
+    plainDetailFa:
+      'سیستم‌های محاسبه‌گر آنلاین، داشبوردهای سازمانی یا برنامه‌های موبایل (مانند تایید خودکار واریزی کارت‌به‌کارت) دقیقاً مطابق فرآیند کاری شما طراحی می‌شوند تا خطاهای دستی صفر شود.',
+    plainDetailEn:
+      'Custom quoting workflows, internal operations dashboards, or Android utilities (like automatic transfer matching) tailored around your rules to eliminate repetitive manual steps.',
     snippetFa: 'stack: TypeScript / C# (.NET) / Kotlin Android / FastAPI\nengines: Headless CuraEngine slicing, Three.js WebGL preview\nsecurity: Role-based auth, scoped secrets & audit logs',
     snippetEn: 'stack: TypeScript / C# (.NET) / Kotlin Android / FastAPI\nengines: Headless CuraEngine slicing, Three.js WebGL preview\nsecurity: Role-based auth, scoped secrets & audit logs',
     liveExamples: [
@@ -113,6 +127,10 @@ const SERVICES: ServiceItem[] = [
       'Smart AI chatbots and Q&A assistants trained on your documents, catalogs, and policies to answer customers and team members accurately.',
     deliverablesFa: ['چت‌بات پاسخگو روی فایل‌ها و اسناد', 'دستیار هوشمند تلگرامی', 'جستجوی سریع در داده‌های حجیم'],
     deliverablesEn: ['Document Q&A Assistants', 'AI Telegram Chatbots', 'Fast Structured Data Search'],
+    plainDetailFa:
+      'دستیار هوشمند مستقیماً به کاتالوگ، لیست قیمت یا فایل‌های راهنمای شما متصل می‌شود تا بر اساس اطلاعات واقعی کسب‌وکار خودتان، پاسخ دقیق و فوری به مشتری بدهد.',
+    plainDetailEn:
+      'Connects conversational AI directly to your own catalogs, price sheets, and guides so customers get reliable answers grounded strictly in your business records.',
     snippetFa: 'stack: Python RAG / OpenAI & Gemini API / MCP Servers\nedge: Cloudflare Workers AI / Workers Static Assets\ndata: Vector indexing + structured JSON datasets',
     snippetEn: 'stack: Python RAG / OpenAI & Gemini API / MCP Servers\nedge: Cloudflare Workers AI / Workers Static Assets\ndata: Vector indexing + structured JSON datasets',
     liveExamples: [
@@ -162,9 +180,9 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
           return (
             <div
               key={svc.id}
-              className="glass-panel glass-panel-hover rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-5 transition-all"
+              className="glass-panel glass-panel-hover min-w-0 rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-5 transition-all"
             >
-              <div className="space-y-4">
+              <div className="space-y-4 min-w-0">
                 <div className="flex items-center justify-between gap-3">
                   <div
                     className={`w-12 h-12 rounded-2xl bg-gradient-to-br border flex items-center justify-center ${svc.accentClass}`}
@@ -233,13 +251,18 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                       isOpen ? 'grid-rows-[1fr] opacity-100 mt-2.5' : 'grid-rows-[0fr] opacity-0'
                     }`}
                   >
-                    <div className="overflow-hidden">
-                      <pre
-                        dir="ltr"
-                        className="p-3.5 rounded-xl bg-slate-900 text-cyan-300 text-[11px] font-mono overflow-x-auto leading-relaxed border border-slate-800"
-                      >
-                        <code>{isRtl ? svc.snippetFa : svc.snippetEn}</code>
-                      </pre>
+                    <div className="overflow-hidden min-w-0">
+                      <div className="p-3.5 rounded-xl bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5 min-w-0">
+                        <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                          {isRtl ? svc.plainDetailFa : svc.plainDetailEn}
+                        </p>
+                        <pre
+                          dir="ltr"
+                          className="p-2.5 rounded-lg bg-slate-900 dark:bg-slate-950 text-cyan-300 text-[11px] font-mono whitespace-pre-wrap break-words leading-relaxed border border-slate-800"
+                        >
+                          <code>{isRtl ? svc.snippetFa : svc.snippetEn}</code>
+                        </pre>
+                      </div>
                     </div>
                   </div>
                 </div>

@@ -2,6 +2,12 @@ export type EcosystemCategory = 'web' | 'bots' | 'ai' | 'tools';
 
 export type HostingMode = 'live-app' | 'worker' | 'pages' | 'showcase';
 
+export interface ProjectPreviewImage {
+  src: string;
+  captionFa: string;
+  captionEn: string;
+}
+
 export interface EcosystemProject {
   id: string;
   repo: string;
@@ -21,6 +27,7 @@ export interface EcosystemProject {
   language: string;
   fork: boolean;
   githubUrl: string;
+  images?: ProjectPreviewImage[];
 }
 
 export const ECOSYSTEM_CATEGORIES: Array<{
@@ -85,6 +92,18 @@ export const ECOSYSTEM_PROJECTS: EcosystemProject[] = [
     language: 'Python / Workers',
     fork: false,
     githubUrl: 'https://github.com/aliaslany/hydra-sender',
+    images: [
+      {
+        src: './img/hydra.jpeg',
+        captionFa: 'هایدرا: ربات هوشمند پایش آگهی‌های املاک و ارسال خودکار (hydra.startstar.ir)',
+        captionEn: 'HYDRA: Real Estate AI Bot & Automated Data Pipeline (hydra.startstar.ir)',
+      },
+      {
+        src: './img/dash.jpeg',
+        captionFa: 'پنل عملیات و فیلتر زنده ربات هایدرا (dash.startstar.ir)',
+        captionEn: 'DASH: Real Estate Bot Operations & Data Panel (dash.startstar.ir)',
+      },
+    ],
   },
   {
     id: '3DPRICE',
@@ -115,6 +134,13 @@ export const ECOSYSTEM_PROJECTS: EcosystemProject[] = [
     language: 'Python / Workers',
     fork: false,
     githubUrl: 'https://github.com/aliaslany/nastaliq',
+    images: [
+      {
+        src: './img/nastaliq.jpeg',
+        captionFa: 'استودیو خوشنویسی دیجیتال نستعلیق و رابط وب (nastaliq.startstar.ir)',
+        captionEn: 'NASTALIQ: Digital Calligraphy & API Engine (nastaliq.startstar.ir)',
+      },
+    ],
   },
   {
     id: 'persian-quotes',
@@ -145,6 +171,13 @@ export const ECOSYSTEM_PROJECTS: EcosystemProject[] = [
     language: 'TypeScript / CSS',
     fork: false,
     githubUrl: 'https://github.com/aliaslany/locatime',
+    images: [
+      {
+        src: './img/ipt.jpeg',
+        captionFa: 'رادار موقعیت مکانی بر اساس IP و نمایش زمان محلی (ipt.startstar.ir)',
+        captionEn: 'LOCATIME: IP Geolocation & Local Time Engine (ipt.startstar.ir)',
+      },
+    ],
   },
   {
     id: 'newNews',
@@ -175,6 +208,13 @@ export const ECOSYSTEM_PROJECTS: EcosystemProject[] = [
     language: 'TypeScript / Workers',
     fork: false,
     githubUrl: 'https://github.com/aliaslany/Price_radar',
+    images: [
+      {
+        src: './img/pradar.jpeg',
+        captionFa: 'رادار پایش قیمت کالاها و ارسال هشدار فوری (priceradar.startstar.ir)',
+        captionEn: 'Price Radar: Automated Price Tracker & Notification Dispatch (priceradar.startstar.ir)',
+      },
+    ],
   },
   {
     id: 'Irice',
@@ -535,6 +575,13 @@ export const ECOSYSTEM_PROJECTS: EcosystemProject[] = [
     language: 'React / AI',
     fork: true,
     githubUrl: 'https://github.com/aliaslany/PrivnetAI',
+    images: [
+      {
+        src: './img/privnetai.jpeg',
+        captionFa: 'آزمایشگاه محاسبات گراف با حفظ حریم خصوصی PrivNet.AI (privnet.startstar.ir)',
+        captionEn: 'PrivNet.AI · Krylov Laboratory: Client-Side Graph Compilation & CKKS Readout',
+      },
+    ],
   },
   {
     id: 'wikiquote-parser',

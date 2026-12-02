@@ -26,11 +26,15 @@ import {
   Network,
   Info,
   ChevronDown,
+  ChevronLeft,
   MessageCircle,
-  Megaphone
+  Megaphone,
+  X,
+  Image as ImageIcon,
+  ZoomIn
 } from 'lucide-react';
 import { EcosystemShowcase } from './EcosystemShowcase';
-import { EcosystemCategory } from './ecosystemData';
+import { EcosystemCategory, ProjectPreviewImage } from './ecosystemData';
 import { ServicesSection, ServiceTypeId } from './ServicesSection';
 import { ProjectInquirySection } from './ProjectInquirySection';
 
@@ -180,15 +184,48 @@ interface Repository {
   demoTab?: string;
   statsLabelFa: string;
   statsLabelEn: string;
+  images?: ProjectPreviewImage[];
 }
 
 export default function App() {
-  const [lang, setLang] = useState<Language>('fa');
+  const [lang, setLang] = useState<Language>(() => {
+    try {
+      const urlLang = new URLSearchParams(window.location.search).get('lang');
+      if (urlLang === 'en' || urlLang === 'fa') return urlLang;
+      return localStorage.getItem('startstar-lang') === 'en' ? 'en' : 'fa';
+    } catch {
+      return 'fa';
+    }
+  });
   const isRtl = lang === 'fa';
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.lang = lang;
+    root.dir = lang === 'fa' ? 'rtl' : 'ltr';
+    document.title =
+      lang === 'en'
+        ? 'startStar Studio | Custom Bots, Websites, Platforms & Business Software'
+        : 'استودیو مهندسی startStar | طراحی ربات، وب‌سایت، پلتفرم و نرم‌افزار اختصاصی';
+    try {
+      localStorage.setItem('startstar-lang', lang);
+      const url = new URL(window.location.href);
+      if (lang === 'en') {
+        url.searchParams.set('lang', 'en');
+      } else {
+        url.searchParams.delete('lang');
+      }
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // Ignore URL/storage restrictions
+    }
+  }, [lang]);
 
   // Light / Dark Mode State synced with <html> class & localStorage
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
+      const urlTheme = new URLSearchParams(window.location.search).get('theme');
+      if (urlTheme === 'light' || urlTheme === 'dark') return urlTheme;
       return localStorage.getItem('startstar-theme') === 'light' ? 'light' : 'dark';
     } catch {
       return 'dark';
@@ -210,6 +247,44 @@ export default function App() {
   }, [theme]);
 
   const toggleTheme = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'));
+
+  // Lightweight Image Lightbox State
+  const [lightbox, setLightbox] = useState<{
+    title: string;
+    images: ProjectPreviewImage[];
+    index: number;
+    liveUrl?: string;
+  } | null>(null);
+
+  const openLightbox = (title: string, images: ProjectPreviewImage[], liveUrl?: string, startIndex = 0) => {
+    if (!images.length) return;
+    setLightbox({ title, images, index: startIndex, liveUrl });
+  };
+
+  const closeLightbox = () => setLightbox(null);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightbox(null);
+      } else if (e.key === 'ArrowRight') {
+        setLightbox((prev) =>
+          prev && prev.images.length > 1
+            ? { ...prev, index: (prev.index + 1) % prev.images.length }
+            : prev,
+        );
+      } else if (e.key === 'ArrowLeft') {
+        setLightbox((prev) =>
+          prev && prev.images.length > 1
+            ? { ...prev, index: (prev.index - 1 + prev.images.length) % prev.images.length }
+            : prev,
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightbox]);
 
   // Collapsible Technical Snippet states
   const [openFlagshipSnippets, setOpenFlagshipSnippets] = useState<Record<string, boolean>>({});
@@ -385,7 +460,19 @@ export default function App() {
       technicalHighlightsEn: 'Engineered custom payload parsers, dynamic category hashtag generation, and state persistence without requiring external database instances.',
       demoTab: 'multi_sender',
       statsLabelFa: 'محبوب‌ترین پروژه دارای فورک فعال',
-      statsLabelEn: 'Active fork & production crawler'
+      statsLabelEn: 'Active fork & production crawler',
+      images: [
+        {
+          src: './img/hydra.jpeg',
+          captionFa: 'ربات هوشمند پایش آگهی‌های املاک هایدرا (hydra.startstar.ir)',
+          captionEn: 'HYDRA: Real Estate AI Bot & Data Pipeline (hydra.startstar.ir)',
+        },
+        {
+          src: './img/dash.jpeg',
+          captionFa: 'داشبورد عملیات و فیلتر زنده ربات هایدرا (dash.startstar.ir)',
+          captionEn: 'DASH: Real Estate Bot Operations & Data Panel (dash.startstar.ir)',
+        },
+      ],
     },
     {
       id: '3DPRICE',
@@ -431,7 +518,14 @@ export default function App() {
       technicalHighlightsEn: 'Hybrid architecture combining 0ms cold-start edge routing with headless Linux typographic layout engines (Pango/Cairo) for vector-quality rasterization.',
       demoTab: 'quotes',
       statsLabelFa: 'نوآوری تایپوگرافی ابری',
-      statsLabelEn: 'Cutting-edge typography pipeline'
+      statsLabelEn: 'Cutting-edge typography pipeline',
+      images: [
+        {
+          src: './img/nastaliq.jpeg',
+          captionFa: 'موتور خوشنویسی دیجیتال نستعلیق و رابط وب (nastaliq.startstar.ir)',
+          captionEn: 'NASTALIQ: Digital Calligraphy & API Engine (nastaliq.startstar.ir)',
+        },
+      ],
     },
     {
       id: 'persian-quotes',
@@ -477,12 +571,19 @@ export default function App() {
       technicalHighlightsEn: 'Combines client-side trigonometric solar zenith calculation with timezone telemetry, rendered via smooth fluid CSS canvas techniques.',
       demoTab: 'locatime',
       statsLabelFa: 'سرویس فعال در ipt.startstar.ir',
-      statsLabelEn: 'Live in production at startstar.ir'
+      statsLabelEn: 'Live in production at startstar.ir',
+      images: [
+        {
+          src: './img/ipt.jpeg',
+          captionFa: 'رادار موقعیت مکانی بر اساس IP و نمایش زمان محلی (ipt.startstar.ir)',
+          captionEn: 'LOCATIME: IP Geolocation & Local Time Engine (ipt.startstar.ir)',
+        },
+      ],
     }
   ];
 
   return (
-    <div className={`relative min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 dark:bg-[#080B11] dark:text-slate-100 transition-colors duration-300 ${isRtl ? 'font-sans' : 'font-en'}`} dir={isRtl ? 'rtl' : 'ltr'}>
+    <div className={`relative min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-[#080B11] dark:text-slate-100 transition-colors duration-300 ${isRtl ? 'font-sans' : 'font-en'}`} dir={isRtl ? 'rtl' : 'ltr'}>
       
       {/* Light Live Moving Ambient Background */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
@@ -511,8 +612,9 @@ export default function App() {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 font-semibold bg-sky-600/10 hover:bg-sky-600/20 dark:bg-sky-500/15 dark:hover:bg-sky-500/25 text-sky-800 dark:text-sky-300 px-2.5 py-0.5 rounded-full border border-sky-500/30 transition-colors"
             >
-              <MessageCircle className="w-3.5 h-3.5" />
-              <span>{isRtl ? 'سفارش سریع: @Divarassist' : 'Telegram: @Divarassist'}</span>
+              <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>{isRtl ? 'سفارش سریع:' : 'Telegram:'}</span>
+              <bdi dir="ltr" className="font-mono">@Divarassist</bdi>
             </a>
             <a
               href="#ecosystem"
@@ -525,34 +627,34 @@ export default function App() {
       </div>
 
       {/* Main Header */}
-      <header className="sticky top-0 z-40 bg-white/85 dark:bg-[#080B11]/85 backdrop-blur-md border-b border-slate-200/80 dark:border-white/5 px-4 py-3 transition-colors duration-300">
+      <header className="sticky top-0 z-40 bg-white/85 dark:bg-[#080B11]/85 backdrop-blur-md border-b border-slate-200/80 dark:border-white/5 px-3 sm:px-4 py-3 transition-colors duration-300">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">
           
           {/* Identity & Avatar */}
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 p-0.5 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-                <div className="w-full h-full bg-white dark:bg-[#080B11] rounded-[10px] flex items-center justify-center font-bold text-slate-900 dark:text-white text-base transition-colors">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="relative shrink-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 p-0.5 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                <div className="w-full h-full bg-white dark:bg-[#080B11] rounded-[10px] flex items-center justify-center font-bold text-slate-900 dark:text-white text-sm sm:text-base transition-colors">
                   AA
                 </div>
               </div>
-              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white dark:border-[#080B11]" />
+              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 sm:w-3 sm:h-3 bg-emerald-500 rounded-full border-2 border-white dark:border-[#080B11]" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-bold text-slate-900 dark:text-white text-base tracking-tight">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h1 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base tracking-tight truncate">
                   {isRtl ? 'استودیو startStar' : 'startStar Studio'}
                 </h1>
                 <span className="text-xs text-slate-500 dark:text-slate-400 font-mono hidden sm:inline">@aliaslany</span>
               </div>
-              <p className="text-xs text-indigo-600 dark:text-indigo-300 hidden sm:block">
+              <p className="text-xs text-indigo-600 dark:text-indigo-300 hidden sm:block truncate">
                 {isRtl ? 'ساخت ربات، وب‌سایت، پلتفرم و نرم‌افزار اختصاصی' : 'Bots, Websites, Platforms & Custom Software'}
               </p>
             </div>
           </div>
 
           {/* Navigation Links */}
-          <nav className="hidden md:flex items-center gap-5 text-sm text-slate-600 dark:text-slate-300">
+          <nav className="hidden md:flex items-center gap-5 text-sm text-slate-600 dark:text-slate-300 shrink-0">
             <a href="#services" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
               {isRtl ? 'خدمات و سفارش' : 'Services'}
             </a>
@@ -571,13 +673,13 @@ export default function App() {
           </nav>
 
           {/* Action buttons */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Light / Dark Mode Toggle */}
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={isRtl ? (theme === 'dark' ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک') : (theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode')}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-2 sm:px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 transition-all flex items-center gap-1.5 cursor-pointer"
               title={isRtl ? (theme === 'dark' ? 'حالت روشن' : 'حالت تاریک') : (theme === 'dark' ? 'Light Mode' : 'Dark Mode')}
             >
               {theme === 'dark' ? (
@@ -596,11 +698,11 @@ export default function App() {
             <button
               type="button"
               onClick={() => setLang(l => l === 'fa' ? 'en' : 'fa')}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-2 sm:px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-white/5 hover:bg-slate-200/80 dark:hover:bg-white/10 transition-all flex items-center gap-1.5 cursor-pointer"
               title="تغییر زبان / Switch Language"
             >
               <Globe className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-              <span>{lang === 'fa' ? 'English' : 'فارسی'}</span>
+              <span>{lang === 'fa' ? 'EN' : 'فارسی'}</span>
             </button>
 
             <a
@@ -616,10 +718,10 @@ export default function App() {
 
             <a
               href="#contact"
-              className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded-lg text-xs font-medium shadow-md shadow-indigo-600/20 transition-all"
+              className="flex items-center gap-1 sm:gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-medium shadow-md shadow-indigo-600/20 transition-all whitespace-nowrap"
             >
-              <Send className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
-              <span>{isRtl ? 'سفارش پروژه' : 'Start Project'}</span>
+              <Send className={`w-3.5 h-3.5 shrink-0 ${isRtl ? 'rotate-180' : ''}`} />
+              <span>{isRtl ? 'سفارش' : 'Start Project'}</span>
             </a>
           </div>
 
@@ -627,12 +729,12 @@ export default function App() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative z-10 pt-16 pb-20 px-4 border-b border-slate-200/80 dark:border-white/5">
+      <section className="relative z-10 pt-14 sm:pt-16 pb-16 sm:pb-20 px-4 border-b border-slate-200/80 dark:border-white/5">
         <div className="max-w-5xl mx-auto text-center space-y-6">
           
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-medium">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-medium max-w-full">
+            <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 animate-pulse shrink-0" />
             <span>
               {isRtl 
                 ? 'از ایده ساده تا راه‌اندازی کامل — همراه شما در ساخت ابزارهای دیجیتال پول‌ساز'
@@ -641,7 +743,7 @@ export default function App() {
           </div>
 
           {/* Main Title */}
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.2]">
+          <h2 className="text-2xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.25]">
             {isRtl ? (
               <>
                 طراحی و ساخت <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-cyan-600 to-indigo-600 dark:from-indigo-400 dark:via-cyan-300 dark:to-indigo-300">ربات، وب‌سایت، پلتفرم</span> و نرم‌افزار اختصاصی
@@ -654,7 +756,7 @@ export default function App() {
           </h2>
 
           {/* Subtitle (Plain Business Language) */}
-          <p className="max-w-3xl mx-auto text-slate-600 dark:text-slate-400 text-base sm:text-lg leading-relaxed">
+          <p className="max-w-3xl mx-auto text-slate-600 dark:text-slate-400 text-sm sm:text-lg leading-relaxed">
             {isRtl ? (
               'ایده خود را به ربات هوشمند تلگرام و پیام‌رسان‌ها، وب‌سایت و فروشگاه آنلاین، سیستم خودکارسازی آگهی و کسب‌وکار یا نرم‌افزار اختصاصی تبدیل کنید — با کاربری آسان، بدون دردسر فنی و با هزینه نگهداری بسیار کم. تمام ۴۰ نمونه کار ما همین حالا به‌صورت زنده روی دامنه startstar.ir قابل تست است.'
             ) : (
@@ -663,27 +765,35 @@ export default function App() {
           </p>
 
           {/* Quick Metrics Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto pt-6">
-            <div className="glass-panel p-4 rounded-2xl text-center">
-              <div className="text-2xl sm:text-3xl font-extrabold text-cyan-600 dark:text-cyan-400">۴۰+</div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto pt-4 sm:pt-6">
+            <div className="glass-panel min-w-0 p-4 rounded-2xl text-center">
+              <div className="text-2xl sm:text-3xl font-extrabold text-cyan-600 dark:text-cyan-400">
+                <bdi dir="ltr">{isRtl ? '۴۰+' : '40+'}</bdi>
+              </div>
               <div className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-medium">
                 {isRtl ? 'نمونه کار زنده و قابل تست' : 'Live Testable Demos'}
               </div>
             </div>
-            <div className="glass-panel p-4 rounded-2xl text-center">
-              <div className="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">۶</div>
+            <div className="glass-panel min-w-0 p-4 rounded-2xl text-center">
+              <div className="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">
+                {isRtl ? '۶' : '6'}
+              </div>
               <div className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-medium">
                 {isRtl ? 'محصول برگزیده آماده الگو' : 'Flagship Case Studies'}
               </div>
             </div>
-            <div className="glass-panel p-4 rounded-2xl text-center">
-              <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">۴۳,۵۰۰+</div>
+            <div className="glass-panel min-w-0 p-4 rounded-2xl text-center">
+              <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                <bdi dir="ltr">{isRtl ? '۴۳,۵۰۰+' : '43,500+'}</bdi>
+              </div>
               <div className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-medium">
                 {isRtl ? 'رکورد و داده پردازش‌شده' : 'Curated Public Records'}
               </div>
             </div>
-            <div className="glass-panel p-4 rounded-2xl text-center">
-              <div className="text-2xl sm:text-3xl font-extrabold text-purple-600 dark:text-purple-400">۹۰٪-</div>
+            <div className="glass-panel min-w-0 p-4 rounded-2xl text-center">
+              <div className="text-2xl sm:text-3xl font-extrabold text-purple-600 dark:text-purple-400">
+                <bdi dir="ltr">{isRtl ? '۹۰٪-' : '-90%'}</bdi>
+              </div>
               <div className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-medium">
                 {isRtl ? 'صرفه‌جویی در هزینه سرور' : 'Infra Cost Savings'}
               </div>
@@ -691,17 +801,17 @@ export default function App() {
           </div>
 
           {/* Action CTAs */}
-          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
             <a
               href="#contact"
-              className="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-3 rounded-xl font-medium text-sm transition-all shadow-lg shadow-indigo-600/25 flex items-center gap-2"
+              className="bg-indigo-600 hover:bg-indigo-500 text-white px-5 sm:px-6 py-3 rounded-xl font-medium text-sm transition-all shadow-lg shadow-indigo-600/25 flex items-center gap-2"
             >
               <span>{isRtl ? 'سفارش ساخت پروژه' : 'Request Project Quote'}</span>
               <ChevronRight className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
             </a>
             <a
               href="#ecosystem"
-              className="glass-panel hover:bg-slate-100 dark:hover:bg-white/5 border border-cyan-500/40 dark:border-cyan-500/30 px-6 py-3 rounded-xl font-medium text-sm text-cyan-800 dark:text-cyan-200 transition-all flex items-center gap-2"
+              className="glass-panel hover:bg-slate-100 dark:hover:bg-white/5 border border-cyan-500/40 dark:border-cyan-500/30 px-5 sm:px-6 py-3 rounded-xl font-medium text-sm text-cyan-800 dark:text-cyan-200 transition-all flex items-center gap-2"
             >
               <Globe className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
               <span>{isRtl ? 'مشاهده ۴۰ نمونه کار زنده' : 'Browse 40 Live Demos'}</span>
@@ -723,8 +833,9 @@ export default function App() {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-700 dark:text-sky-300 font-medium transition-colors"
             >
-              <MessageCircle className="w-3.5 h-3.5" />
-              <span>{isRtl ? 'پشتیبانی و سفارش مستقیم: @Divarassist' : 'Direct Order: @Divarassist'}</span>
+              <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>{isRtl ? 'پشتیبانی و سفارش مستقیم:' : 'Direct Order:'}</span>
+              <bdi dir="ltr" className="font-mono">@Divarassist</bdi>
             </a>
             <a
               href="https://t.me/divaradsassist"
@@ -732,8 +843,9 @@ export default function App() {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-medium transition-colors"
             >
-              <Megaphone className="w-3.5 h-3.5" />
-              <span>{isRtl ? 'کانال نمونه‌کارهای «خدماتِ ما»: @divaradsassist' : 'Portfolio Channel: @divaradsassist'}</span>
+              <Megaphone className="w-3.5 h-3.5 shrink-0" />
+              <span>{isRtl ? 'کانال «خدماتِ ما»:' : 'Portfolio Channel:'}</span>
+              <bdi dir="ltr" className="font-mono">@divaradsassist</bdi>
             </a>
           </div>
 
@@ -813,43 +925,125 @@ export default function App() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* trada */}
-          <div className="glass-panel rounded-3xl p-7 border border-cyan-500/30 dark:border-cyan-500/20 bg-gradient-to-br from-white via-cyan-50/40 to-cyan-100/30 dark:from-slate-900/90 dark:via-slate-900/90 dark:to-cyan-950/20 space-y-4 relative overflow-hidden">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono uppercase px-2.5 py-1 rounded-md bg-cyan-500/10 dark:bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30">
-                {isRtl ? 'سیستم معاملاتی و الگوریتمی' : 'Algorithmic Trading Platform'}
-              </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-mono font-bold">
-                VENTURE
-              </span>
+          <div className="glass-panel min-w-0 rounded-3xl p-6 sm:p-7 border border-cyan-500/30 dark:border-cyan-500/20 bg-gradient-to-br from-white via-cyan-50/40 to-cyan-100/30 dark:from-slate-900/90 dark:via-slate-900/90 dark:to-cyan-950/20 flex flex-col justify-between gap-4 relative overflow-hidden">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-mono uppercase px-2.5 py-1 rounded-md bg-cyan-500/10 dark:bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30">
+                  {isRtl ? 'سیستم معاملاتی و الگوریتمی' : 'Algorithmic Trading Platform'}
+                </span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono font-bold">
+                  VENTURE
+                </span>
+              </div>
+              <h4 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                trada
+              </h4>
+              <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
+                {isRtl 
+                  ? 'سامانه و زیرساخت معاملات الگوریتمی و اجرای خودکار استراتژی‌های مالی بر مبنای تحلیل بلادرنگ داده‌های بازار و مدیریت ریسک موقعیت‌ها.'
+                  : 'High-performance algorithmic trading infrastructure designed for automated strategy execution, real-time market data analysis, and risk management.'}
+              </p>
             </div>
-            <h4 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-              trada
-            </h4>
-            <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
-              {isRtl 
-                ? 'سامانه و زیرساخت معاملات الگوریتمی و اجرای خودکار استراتژی‌های مالی بر مبنای تحلیل بلادرنگ داده‌های بازار و مدیریت ریسک موقعیت‌ها.'
-                : 'High-performance algorithmic trading infrastructure designed for automated strategy execution, real-time market data analysis, and risk management.'}
-            </p>
+
+            {/* Compact Clickable Image Preview */}
+            <button
+              type="button"
+              onClick={() =>
+                openLightbox(
+                  'trada',
+                  [
+                    {
+                      src: './img/trada.jpeg',
+                      captionFa: 'پلتفرم معاملات و تجارت دیجیتال TRADA (trada.startstar.ir)',
+                      captionEn: 'TRADA: Digital Trade & Commerce Solutions (trada.startstar.ir)',
+                    },
+                  ],
+                )
+              }
+              className="group/preview w-full flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-slate-100/80 hover:bg-slate-200/70 dark:bg-slate-950/60 dark:hover:bg-slate-900 border border-slate-200 dark:border-white/10 transition-all text-start cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <img
+                  src="./img/trada.jpeg"
+                  alt="TRADA preview"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-20 h-12 rounded-xl object-cover shrink-0 border border-slate-300/60 dark:border-white/10 group-hover/preview:scale-105 transition-transform duration-300"
+                />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                    {isRtl ? 'تصویر نمای سیستم' : 'Project Visual Preview'}
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    {isRtl ? 'برای بزرگ‌نمایی کلیک کنید' : 'Click to expand gallery view'}
+                  </div>
+                </div>
+              </div>
+              <span className="p-2 rounded-xl bg-white dark:bg-white/5 text-cyan-700 dark:text-cyan-300 border border-slate-200 dark:border-white/10 shrink-0">
+                <ZoomIn className="w-4 h-4" />
+              </span>
+            </button>
           </div>
 
           {/* azdast.ir */}
-          <div className="glass-panel rounded-3xl p-7 border border-indigo-500/30 dark:border-indigo-500/20 bg-gradient-to-br from-white via-indigo-50/40 to-indigo-100/30 dark:from-slate-900/90 dark:via-slate-900/90 dark:to-indigo-950/20 space-y-4 relative overflow-hidden">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono uppercase px-2.5 py-1 rounded-md bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 border border-indigo-500/30">
-                {isRtl ? 'پلتفرم و بازارگاه آنلاین' : 'Digital Marketplace'}
-              </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-mono font-bold">
-                VENTURE
-              </span>
+          <div className="glass-panel min-w-0 rounded-3xl p-6 sm:p-7 border border-indigo-500/30 dark:border-indigo-500/20 bg-gradient-to-br from-white via-indigo-50/40 to-indigo-100/30 dark:from-slate-900/90 dark:via-slate-900/90 dark:to-indigo-950/20 flex flex-col justify-between gap-4 relative overflow-hidden">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-mono uppercase px-2.5 py-1 rounded-md bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 border border-indigo-500/30">
+                  {isRtl ? 'پلتفرم و بازارگاه آنلاین' : 'Digital Marketplace'}
+                </span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono font-bold">
+                  VENTURE
+                </span>
+              </div>
+              <h4 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight font-mono">
+                azdast.ir
+              </h4>
+              <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
+                {isRtl 
+                  ? 'پلتفرم جامع و بازارگاه دادوستد و معاملات آنلاین، متمرکز بر ارتباط مستقیم، تسهیل فرآیند معامله و ارائه بستر امن تبادلات دیجیتال.'
+                  : 'Comprehensive digital marketplace facilitating streamlined peer-to-peer commerce, transaction settlement, and direct buyer-seller connectivity.'}
+              </p>
             </div>
-            <h4 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight font-mono">
-              azdast.ir
-            </h4>
-            <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
-              {isRtl 
-                ? 'پلتفرم جامع و بازارگاه دادوستد و معاملات آنلاین، متمرکز بر ارتباط مستقیم، تسهیل فرآیند معامله و ارائه بستر امن تبادلات دیجیتال.'
-                : 'Comprehensive digital marketplace facilitating streamlined peer-to-peer commerce, transaction settlement, and direct buyer-seller connectivity.'}
-            </p>
+
+            {/* Compact Clickable Image Preview */}
+            <button
+              type="button"
+              onClick={() =>
+                openLightbox(
+                  'azdast.ir',
+                  [
+                    {
+                      src: './img/azdast.jpeg',
+                      captionFa: 'پلتفرم معاملات مستقیم و بازارگاه آنلاین AZDAST (azdast.ir)',
+                      captionEn: 'AZDAST: Direct Peer-to-Peer & C2C Marketplace (azdast.ir)',
+                    },
+                  ],
+                )
+              }
+              className="group/preview w-full flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-slate-100/80 hover:bg-slate-200/70 dark:bg-slate-950/60 dark:hover:bg-slate-900 border border-slate-200 dark:border-white/10 transition-all text-start cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <img
+                  src="./img/azdast.jpeg"
+                  alt="AZDAST preview"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-20 h-12 rounded-xl object-cover shrink-0 border border-slate-300/60 dark:border-white/10 group-hover/preview:scale-105 transition-transform duration-300"
+                />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                    {isRtl ? 'تصویر نمای بازارگاه' : 'Marketplace Visual Preview'}
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    {isRtl ? 'برای بزرگ‌نمایی کلیک کنید' : 'Click to expand gallery view'}
+                  </div>
+                </div>
+              </div>
+              <span className="p-2 rounded-xl bg-white dark:bg-white/5 text-indigo-700 dark:text-indigo-300 border border-slate-200 dark:border-white/10 shrink-0">
+                <ZoomIn className="w-4 h-4" />
+              </span>
+            </button>
           </div>
         </div>
       </section>
@@ -881,10 +1075,10 @@ export default function App() {
             return (
               <div
                 key={repo.id}
-                className="glass-panel glass-panel-hover rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 relative group border border-slate-200 dark:border-white/10"
+                className="glass-panel glass-panel-hover min-w-0 rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 relative group border border-slate-200 dark:border-white/10"
               >
                 {/* Header: Title & Plain Summary */}
-                <div className="space-y-4">
+                <div className="space-y-4 min-w-0">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <span className="text-[11px] font-mono uppercase px-2.5 py-1 rounded-md bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
@@ -923,6 +1117,52 @@ export default function App() {
                       {isRtl ? repo.businessValueFa : repo.businessValueEn}
                     </p>
                   </div>
+
+                  {/* Compact Product Image Preview Strip */}
+                  {repo.images && repo.images.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {repo.images.map((img, idx) => (
+                        <button
+                          key={img.src}
+                          type="button"
+                          onClick={() =>
+                            openLightbox(
+                              isRtl ? repo.titleFa : repo.titleEn,
+                              repo.images!,
+                              repo.liveUrl,
+                              idx,
+                            )
+                          }
+                          className="group/thumb relative flex items-center gap-2 p-1.5 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 dark:bg-slate-900/90 dark:hover:bg-slate-800 border border-slate-200 dark:border-white/10 transition-all cursor-pointer"
+                          title={isRtl ? img.captionFa : img.captionEn}
+                        >
+                          <img
+                            src={img.src}
+                            alt={isRtl ? img.captionFa : img.captionEn}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-16 h-10 rounded-lg object-cover shrink-0 border border-slate-300/60 dark:border-white/10 group-hover/thumb:scale-105 transition-transform duration-300"
+                          />
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-700 dark:text-slate-200 pe-1.5">
+                            <ImageIcon className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+                            <span>
+                              {isRtl
+                                ? repo.images!.length > 1
+                                  ? idx === 0
+                                    ? 'نمای اصلی'
+                                    : 'داشبورد'
+                                  : 'تصویر محصول'
+                                : repo.images!.length > 1
+                                  ? idx === 0
+                                    ? 'Overview'
+                                    : 'Dashboard'
+                                  : 'Preview'}
+                            </span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
                   {/* Smooth Slowly Expanding Details */}
                   <div className="pt-1">
@@ -1037,6 +1277,7 @@ export default function App() {
         onCopy={handleCopy}
         selectedCategory={ecosystemCategory}
         onSelectCategory={setEcosystemCategory}
+        onPreviewImages={(title, images, liveUrl) => openLightbox(title, images, liveUrl, 0)}
       />
 
       {/* Interactive Sandbox Lab (100% Client-Side on GitHub Pages) */}
@@ -1744,8 +1985,9 @@ export default function App() {
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-300 hover:underline font-medium"
           >
-            <MessageCircle className="w-3.5 h-3.5" />
-            <span>{isRtl ? 'سفارش و مشاوره تلگرام: @Divarassist' : 'Telegram Order: @Divarassist'}</span>
+            <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+            <span>{isRtl ? 'سفارش و مشاوره تلگرام:' : 'Telegram Order:'}</span>
+            <bdi dir="ltr" className="font-mono">@Divarassist</bdi>
           </a>
           <a
             href="https://t.me/divaradsassist"
@@ -1753,8 +1995,9 @@ export default function App() {
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 hover:underline font-medium"
           >
-            <Megaphone className="w-3.5 h-3.5" />
-            <span>{isRtl ? 'کانال «خدماتِ ما»: @divaradsassist' : 'Channel «خدماتِ ما»: @divaradsassist'}</span>
+            <Megaphone className="w-3.5 h-3.5 shrink-0" />
+            <span>{isRtl ? 'کانال «خدماتِ ما»:' : 'Channel:'}</span>
+            <bdi dir="ltr" className="font-mono">@divaradsassist</bdi>
           </a>
           <a
             href="https://github.com/aliaslany"
@@ -1785,6 +2028,136 @@ export default function App() {
         </p>
       </footer>
       </div>
+
+      {/* Product Image Lightbox Modal */}
+      {lightbox && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightbox.title}
+          onClick={closeLightbox}
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-4xl bg-slate-900 border border-white/15 rounded-3xl shadow-2xl overflow-hidden text-slate-100"
+          >
+            {/* Modal Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3.5 border-b border-white/10 bg-slate-950/60">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <ImageIcon className="w-4 h-4 text-cyan-400 shrink-0" />
+                <h4 className="text-sm sm:text-base font-bold text-white truncate">
+                  {lightbox.title}
+                </h4>
+                {lightbox.images.length > 1 && (
+                  <span className="text-[11px] font-mono bg-white/10 text-cyan-300 px-2 py-0.5 rounded-full shrink-0">
+                    {lightbox.index + 1} / {lightbox.images.length}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {lightbox.liveUrl && (
+                  <a
+                    href={lightbox.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-xl transition-colors"
+                  >
+                    <span>{isRtl ? 'مشاهده آنلاین' : 'Open Live'}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={closeLightbox}
+                  aria-label={isRtl ? 'بستن تصویر' : 'Close Preview'}
+                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Image Canvas */}
+            <div className="relative bg-slate-950 flex items-center justify-center p-3 sm:p-5">
+              <img
+                src={lightbox.images[lightbox.index].src}
+                alt={
+                  isRtl
+                    ? lightbox.images[lightbox.index].captionFa
+                    : lightbox.images[lightbox.index].captionEn
+                }
+                className="max-h-[70vh] w-full object-contain rounded-2xl"
+              />
+
+              {lightbox.images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightbox((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              index: (prev.index - 1 + prev.images.length) % prev.images.length,
+                            }
+                          : prev,
+                      )
+                    }
+                    aria-label="Previous image"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-white/15 text-white shadow-lg cursor-pointer"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightbox((prev) =>
+                        prev
+                          ? { ...prev, index: (prev.index + 1) % prev.images.length }
+                          : prev,
+                      )
+                    }
+                    aria-label="Next image"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-white/15 text-white shadow-lg cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* Modal Footer Caption */}
+            <div className="px-4 sm:px-6 py-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 bg-slate-950/40 text-xs text-slate-300">
+              <span>
+                {isRtl
+                  ? lightbox.images[lightbox.index].captionFa
+                  : lightbox.images[lightbox.index].captionEn}
+              </span>
+              {lightbox.images.length > 1 && (
+                <div className="flex items-center gap-1.5">
+                  {lightbox.images.map((item, idx) => (
+                    <button
+                      key={item.src}
+                      type="button"
+                      onClick={() =>
+                        setLightbox((prev) => (prev ? { ...prev, index: idx } : prev))
+                      }
+                      aria-label={`Select preview ${idx + 1}`}
+                      className={`h-2 rounded-full transition-all cursor-pointer ${
+                        idx === lightbox.index
+                          ? 'w-6 bg-cyan-400'
+                          : 'w-2 bg-slate-600 hover:bg-slate-500'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

@@ -6,6 +6,7 @@ import {
   ExternalLink,
   GitFork,
   Globe,
+  Image as ImageIcon,
   Info,
   Layers,
   Search,
@@ -18,6 +19,7 @@ import {
   EcosystemCategory,
   EcosystemProject,
   HostingMode,
+  ProjectPreviewImage,
 } from './ecosystemData';
 
 interface EcosystemShowcaseProps {
@@ -26,6 +28,7 @@ interface EcosystemShowcaseProps {
   onCopy: (text: string, id: string) => void;
   selectedCategory: 'all' | EcosystemCategory;
   onSelectCategory: (cat: 'all' | EcosystemCategory) => void;
+  onPreviewImages?: (title: string, images: ProjectPreviewImage[], liveUrl?: string) => void;
 }
 
 const MODE_LABELS: Record<
@@ -66,6 +69,7 @@ export const EcosystemShowcase: React.FC<EcosystemShowcaseProps> = ({
   onCopy,
   selectedCategory,
   onSelectCategory,
+  onPreviewImages,
 }) => {
   const [originFilter, setOriginFilter] = useState<'all' | 'original' | 'fork'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -221,7 +225,7 @@ export const EcosystemShowcase: React.FC<EcosystemShowcaseProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-950/75 p-1 rounded-xl border border-slate-200 dark:border-white/10 shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-950/75 p-1 rounded-xl border border-slate-200 dark:border-white/10 shrink-0">
             {(
               [
                 { id: 'all', fa: `همه (${ECOSYSTEM_PROJECTS.length})`, en: `All (${ECOSYSTEM_PROJECTS.length})` },
@@ -307,9 +311,9 @@ export const EcosystemShowcase: React.FC<EcosystemShowcaseProps> = ({
               return (
                 <article
                   key={project.id}
-                  className="glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all duration-200 group"
+                  className="glass-panel glass-panel-hover min-w-0 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all duration-200 group"
                 >
-                  <div className="space-y-3">
+                  <div className="space-y-3 min-w-0">
                     {/* Top Status Badge */}
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <span
@@ -401,6 +405,31 @@ export const EcosystemShowcase: React.FC<EcosystemShowcaseProps> = ({
                         <span>{isRtl ? 'مشاهده نمونه' : 'Open Live'}</span>
                         <ExternalLink className="w-3 h-3" />
                       </a>
+
+                      {project.images && project.images.length > 0 && onPreviewImages && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onPreviewImages(
+                              isRtl ? project.titleFa : project.titleEn,
+                              project.images!,
+                              project.url,
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 text-[11px] font-medium bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
+                        >
+                          <ImageIcon className="w-3.5 h-3.5" />
+                          <span>
+                            {isRtl
+                              ? project.images.length > 1
+                                ? `تصاویر (${project.images.length})`
+                                : 'پیش‌نمایش'
+                              : project.images.length > 1
+                                ? `Gallery (${project.images.length})`
+                                : 'Preview'}
+                          </span>
+                        </button>
+                      )}
 
                       {project.secondaryUrl && (
                         <a

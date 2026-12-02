@@ -109,15 +109,17 @@ export const ProjectInquirySection: React.FC<ProjectInquirySectionProps> = ({
             href="https://t.me/Divarassist"
             target="_blank"
             rel="noreferrer"
-            className="rounded-2xl p-5 bg-gradient-to-br from-sky-500/15 to-indigo-500/10 border border-sky-500/30 hover:border-sky-400 transition-all flex items-start justify-between gap-4 group"
+            className="min-w-0 rounded-2xl p-5 bg-gradient-to-br from-sky-500/15 to-indigo-500/10 border border-sky-500/30 hover:border-sky-400 transition-all flex items-start justify-between gap-3 group"
           >
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 min-w-0">
               <div className="inline-flex items-center gap-2 text-xs font-bold text-sky-700 dark:text-sky-300">
-                <MessageCircle className="w-4 h-4" />
+                <MessageCircle className="w-4 h-4 shrink-0" />
                 <span>{isRtl ? 'اکانت مستقیم تلگرام (ثبت سفارش)' : 'Direct Telegram Order Account'}</span>
               </div>
               <div className="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors">
-                {isRtl ? 'خدمات هوشمند سازی و اتوماسیون (@Divarassist)' : 'Smart Automation & Bots (@Divarassist)'}
+                {isRtl ? 'خدمات هوشمند سازی و اتوماسیون (' : 'Smart Automation & Bots ('}
+                <bdi dir="ltr" className="font-mono">@Divarassist</bdi>
+                {')'}
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 {isRtl
@@ -135,15 +137,17 @@ export const ProjectInquirySection: React.FC<ProjectInquirySectionProps> = ({
             href="https://t.me/divaradsassist"
             target="_blank"
             rel="noreferrer"
-            className="rounded-2xl p-5 bg-gradient-to-br from-emerald-500/15 to-cyan-500/10 border border-emerald-500/30 hover:border-emerald-400 transition-all flex items-start justify-between gap-4 group"
+            className="min-w-0 rounded-2xl p-5 bg-gradient-to-br from-emerald-500/15 to-cyan-500/10 border border-emerald-500/30 hover:border-emerald-400 transition-all flex items-start justify-between gap-3 group"
           >
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 min-w-0">
               <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                <Megaphone className="w-4 h-4" />
+                <Megaphone className="w-4 h-4 shrink-0" />
                 <span>{isRtl ? 'کانال تلگرام نمونه‌کارها' : 'Telegram Showcase Channel'}</span>
               </div>
               <div className="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">
-                {isRtl ? 'کانال «خدماتِ ما» (@divaradsassist)' : 'Our Services Channel (@divaradsassist)'}
+                {isRtl ? 'کانال «خدماتِ ما» (' : 'Our Services Channel ('}
+                <bdi dir="ltr" className="font-mono">@divaradsassist</bdi>
+                {')'}
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 {isRtl
